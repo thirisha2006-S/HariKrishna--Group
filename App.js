@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert, Image, Pressable, SafeAreaView, ScrollView, StatusBar,
   StyleSheet, Text, TextInput, View, useWindowDimensions
@@ -27,6 +27,7 @@ const PRODUCTS = [
 ];
 
 const money = (n) => "₹" + n.toLocaleString("en-IN");
+const API_BASE = (process.env.EXPO_PUBLIC_API_URL || "").replace(/\\/$/, "");
 
 export default function App() {
   const { width } = useWindowDimensions();
@@ -38,8 +39,23 @@ export default function App() {
   const [product, setProduct] = useState(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [catalog, setCatalog] = useState(PRODUCTS);
+  const [catalogMode, setCatalogMode] = useState("sample");
+  const [sendingOrder, setSendingOrder] = useState(false);
 
-  const products = useMemo(() => PRODUCTS.filter(p =>
+  useEffect(() => {
+    if (!API_BASE) return;
+    fetch(API_BASE + "/products")
+      .then(response => { if (!response.ok) throw new Error("Catalogue unavailable"); return response.json(); })
+      .then(items => {
+        setCatalog(items.map(p => ({ ...p, type: p.product_type, image: p.image_url || "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=900&q=80", rating: "—", tag: p.stock > 0 ? "In stock" : "Availability on request" })));
+        setCatalogMode("live");
+      })
+      .catch(() => setCatalogMode("offline"));
+  }, []);
+
+  const products = useMemo(() => catalog.filter(p =>
     (category === "All" || p.category === category) &&
     (p.name + " " + p.category + " " + p.type).toLowerCase().includes(search.toLowerCase())
   ), [category, search]);
@@ -111,7 +127,7 @@ export default function App() {
           <View style={s.categoryGrid}>{CATEGORIES.slice(1).map(c =>
             <Pressable key={c.id} onPress={() => { setCategory(c.id); setSearch(""); }} style={s.categoryCard}><Text style={s.categoryIcon}>{c.icon}</Text><Text style={s.categoryName}>{c.id}</Text><Text style={s.categoryNote}>{c.note}</Text><Text style={s.categoryArrow}>↗</Text></Pressable>
           )}</View>
-          <View style={s.sectionHeader}><View><Text style={s.kicker}>THE SHOP</Text><Text style={s.sectionTitle}>Explore products</Text></View><Text style={s.countText}>{products.length} items</Text></View>
+          <View style={s.sectionHeader}><View><Text style={s.kicker}>THE SHOP</Text><Text style={s.sectionTitle}>Explore products</Text></View><Text style={s.countText}>{products.length} items{catalogMode === "live" ? " · Live" : catalogMode === "offline" ? " · Offline" : " · Demo"}</Text></View>
           <View style={s.searchBox}><Text style={s.searchGlyph}>⌕</Text><TextInput value={search} onChangeText={setSearch} placeholder="Search feed, supplements, equipment..." placeholderTextColor="#969489" style={s.searchInput} /></View>
           <View style={s.filters}>{CATEGORIES.map(c => <Pressable key={c.id} onPress={() => setCategory(c.id)} style={[s.filter, category === c.id && s.filterActive]}><Text style={[s.filterText, category === c.id && s.filterTextActive]}>{c.id}</Text></Pressable>)}</View>
           <View style={s.products}>{products.map(p => <ProductCard key={p.id} item={p} />)}</View>
