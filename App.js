@@ -154,7 +154,7 @@ export default function App() {
                 <Text style={s.fieldLabel}>MOBILE NUMBER</Text><TextInput value={phone} onChangeText={setPhone} placeholder="10-digit number" keyboardType="phone-pad" maxLength={10} style={s.field} />
                 {API_BASE ? <><Text style={s.fieldLabel}>DELIVERY ADDRESS</Text><TextInput value={address} onChangeText={setAddress} placeholder="Full address with area and pincode" multiline style={[s.field,{minHeight:76,textAlignVertical:"top"}]} /></> : null}
                 <Pressable style={s.primaryFull} disabled={sendingOrder} onPress={async () => {
-                  if (!name.trim() || !/^\\d{10}$/.test(phone)) { Alert.alert("Check your details", "Enter your name and a valid 10-digit mobile number."); return; }
+                  if (!name.trim() || !/^\d{10}$/.test(phone)) { Alert.alert("Check your details", "Enter your name and a valid 10-digit mobile number."); return; }
                   if (!API_BASE) { Alert.alert("Demo order request", "Configure EXPO_PUBLIC_API_URL to save orders."); return; }
                   if (!address.trim()) { Alert.alert("Delivery address required", "Enter the full delivery address."); return; }
                   try {
