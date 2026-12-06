@@ -7,3 +7,8 @@ web-build/
 .env.*
 !.env.example
 .DS_Store
+backend/*.db
+backend/.venv/
+backend/__pycache__/
+backend/tests/__pycache__/
+.pytest_cache/
