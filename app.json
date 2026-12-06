@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Hare Krishna Group",
+    "slug": "hare-krishna-group",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.harekrishnagroup.store"
+    },
+    "android": {
+      "package": "com.harekrishnagroup.store"
+    },
+    "web": {
+      "bundler": "metro",
+      "name": "Hare Krishna Group",
+      "shortName": "HK Group",
+      "themeColor": "#173d32",
+      "backgroundColor": "#fbfaf7"
+    }
+  }
+}
