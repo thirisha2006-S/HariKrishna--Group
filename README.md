@@ -4,7 +4,7 @@ A responsive cross-platform storefront built with Expo and React Native for Andr
 
 ## Current app features
 - Responsive storefront and navigation
-- Product categories: Poultry, Cattle, Pets, and Goat & Sheep
+- Product categories: Poultry & Hen Care, Cattle, Goat & Sheep, Pets, Veterinary Supplies, and Farm Equipment
 - Product search, category filters and product detail views
 - Local shopping cart with quantity controls and subtotal
 - Demo order-request form with basic name and mobile validation
