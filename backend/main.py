@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ConfigDict
 
@@ -109,6 +110,10 @@ def product_out(row):
     d["price"] = d.pop("price_paise") / 100
     d["is_active"] = bool(d["is_active"])
     return d
+
+@app.get("/admin", include_in_schema=False)
+def admin_dashboard():
+    return FileResponse(os.path.join(os.path.dirname(__file__), "admin.html"))
 
 @app.get("/health")
 def health():
