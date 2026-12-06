@@ -27,7 +27,7 @@ const PRODUCTS = [
 ];
 
 const money = (n) => "₹" + n.toLocaleString("en-IN");
-const API_BASE = (process.env.EXPO_PUBLIC_API_URL || "").replace(/\\/$/, "");
+const API_BASE = (process.env.EXPO_PUBLIC_API_URL || "").replace(/\/$/, "");
 
 export default function App() {
   const { width } = useWindowDimensions();
@@ -150,12 +150,22 @@ export default function App() {
               <View style={s.summary}><Text style={s.summaryTitle}>Order summary</Text><View style={s.summaryLine}><Text style={s.muted}>Subtotal</Text><Text style={s.summaryValue}>{money(total)}</Text></View><View style={s.summaryLine}><Text style={s.muted}>Delivery</Text><Text style={s.summaryValue}>To be confirmed</Text></View><View style={s.rule} /><View style={s.summaryLine}><Text style={s.summaryTotal}>Total</Text><Text style={s.summaryTotal}>{money(total)}</Text></View>
                 <Text style={s.fieldLabel}>NAME</Text><TextInput value={name} onChangeText={setName} placeholder="Your name" style={s.field} />
                 <Text style={s.fieldLabel}>MOBILE NUMBER</Text><TextInput value={phone} onChangeText={setPhone} placeholder="10-digit number" keyboardType="phone-pad" maxLength={10} style={s.field} />
-                <Pressable style={s.primaryFull} onPress={() => {
-                  if (!name.trim() || !/^\d{10}$/.test(phone)) { Alert.alert("Check your details", "Enter your name and a valid 10-digit mobile number."); return; }
-                  Alert.alert("Demo order request", "Thank you, " + name + ". This demo does not save orders or collect payments yet.");
-                }}><Text style={s.primaryButtonText}>Request an order →</Text></Pressable>
-                <Text style={s.finePrint}>Demo only — no payment is collected and no order is saved.</Text>
-              </View>
+                {API_BASE ? <><Text style={s.fieldLabel}>DELIVERY ADDRESS</Text><TextInput value={address} onChangeText={setAddress} placeholder="Full address with area and pincode" multiline style={[s.field,{minHeight:76,textAlignVertical:"top"}]} /></> : null}
+                <Pressable style={s.primaryFull} disabled={sendingOrder} onPress={async () => {
+                  if (!name.trim() || !/^\\d{10}$/.test(phone)) { Alert.alert("Check your details", "Enter your name and a valid 10-digit mobile number."); return; }
+                  if (!API_BASE) { Alert.alert("Demo order request", "Configure EXPO_PUBLIC_API_URL to save orders."); return; }
+                  if (!address.trim()) { Alert.alert("Delivery address required", "Enter the full delivery address."); return; }
+                  try {
+                    setSendingOrder(true);
+                    const response = await fetch(API_BASE + "/orders", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({customer_name:name.trim(),phone,address:address.trim(),items:cartItems.map(p=>({product_id:p.id,quantity:cart[p.id]}))}) });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.detail || "Could not submit order");
+                    Alert.alert("Order request received", "Your request #" + result.id + " has been saved. The team will contact you to confirm.");
+                    setCart({}); setName(""); setPhone(""); setAddress("");
+                  } catch (error) { Alert.alert("Order not submitted", error.message); }
+                  finally { setSendingOrder(false); }
+                }}><Text style={s.primaryButtonText}>{sendingOrder ? "Sending..." : API_BASE ? "Submit order request →" : "Request an order →"}</Text></Pressable>
+                <Text style={s.finePrint}>{API_BASE ? "Order requests are saved. Payment and delivery are confirmed separately." : "Demo mode — configure the backend URL to save customer orders."}</Text></View>
             </View>
           }
         </> : null}
