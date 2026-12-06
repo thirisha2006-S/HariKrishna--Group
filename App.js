@@ -8,8 +8,10 @@ const CATEGORIES = [
   { id: "All", icon: "✦", note: "Browse everything" },
   { id: "Poultry", icon: "🐔", note: "Hen & poultry care" },
   { id: "Cattle", icon: "🐄", note: "Dairy & livestock" },
+  { id: "Goat & Sheep", icon: "🐐", note: "Small livestock" },
   { id: "Pets", icon: "🐾", note: "Dogs & cats" },
-  { id: "Goat & Sheep", icon: "🐐", note: "Small livestock" }
+  { id: "Veterinary Supplies", icon: "✚", note: "Animal health essentials" },
+  { id: "Farm Equipment", icon: "⚙", note: "Tools & farm accessories" }
 ];
 
 const PRODUCTS = [
