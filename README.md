@@ -55,6 +55,7 @@ uvicorn main:app --reload
 
 For the Expo app, set `EXPO_PUBLIC_API_URL` to the deployed API base URL (no trailing slash) before starting/building the app. Example for local web/device testing: `EXPO_PUBLIC_API_URL=http://YOUR-LAN-IP:8000`. A physical phone cannot use `127.0.0.1` to reach the development computer.
 - Admin product, inventory, order and summary endpoints are protected by `X-Admin-Key`.
+- Optional supplier catalogue draft import: from `backend/`, run `python seed_catalogue.py` after the API has created `store.db`. Imported rows stay unpublished with ₹0 price and zero stock until reviewed.
 
 ### Deployment
 
