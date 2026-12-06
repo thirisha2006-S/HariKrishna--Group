@@ -2,18 +2,14 @@ services:
   - type: web
     name: hare-krishna-group-api
     runtime: docker
-    plan: starter
+    plan: free
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /health
-    disk:
-      name: hare-krishna-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: ADMIN_API_KEY
         generateValue: true
-      - key: DATABASE_PATH
-        value: /data/store.db
+      - key: DATABASE_URL
+        sync: false
       - key: CORS_ORIGINS
         value: "*"
