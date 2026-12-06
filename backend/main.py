@@ -147,14 +147,17 @@ def create_order(payload: OrderIn):
     with db() as conn:
         total = 0
         selected = []
+        requested = {}
         for line in payload.items:
-            row = conn.execute("SELECT * FROM products WHERE id=? AND is_active=1", (line.product_id,)).fetchone()
+            requested[line.product_id] = requested.get(line.product_id, 0) + line.quantity
+        for product_id, quantity in requested.items():
+            row = conn.execute("SELECT * FROM products WHERE id=? AND is_active=1", (product_id,)).fetchone()
             if not row:
-                raise HTTPException(404, f"Product {line.product_id} is unavailable")
-            if row["stock"] < line.quantity:
+                raise HTTPException(404, f"Product {product_id} is unavailable")
+            if row["stock"] < quantity:
                 raise HTTPException(409, f"Insufficient stock for {row['name']}")
-            total += row["price_paise"] * line.quantity
-            selected.append((row, line.quantity))
+            total += row["price_paise"] * quantity
+            selected.append((row, quantity))
         now = datetime.now(timezone.utc).isoformat()
         cur = conn.execute(
             "INSERT INTO orders(customer_name,phone,address,notes,total_paise,created_at) VALUES(?,?,?,?,?,?)",
