@@ -254,7 +254,27 @@ def admin_products():
 
 
 @app.post("/admin/products", status_code=201, dependencies=[Depends(admin)])
+def validate_publishable(values):
+    if not values.get("is_active", False):
+        return
+    required = {
+        "name": "product name",
+        "category": "category",
+        "unit": "pack size or unit",
+        "description": "verified description",
+        "image_url": "approved product image URL",
+    }
+    missing = [label for key, label in required.items() if not str(values.get(key, "")).strip()]
+    if values.get("price", 0) <= 0:
+        missing.append("verified selling price greater than zero")
+    if values.get("stock", 0) <= 0:
+        missing.append("positive stock quantity")
+    if missing:
+        raise HTTPException(422, "Cannot publish product. Add: " + ", ".join(missing) + ".")
+
+
 def add_product(payload: ProductIn):
+    validate_publishable(payload.model_dump())
     try:
         with db() as conn:
             conn.execute("""INSERT INTO products(id,name,category,product_type,price_paise,unit,description,image_url,stock,is_active,created_at)
@@ -272,11 +292,20 @@ def edit_product(product_id: str, payload: ProductPatch):
     values = payload.model_dump(exclude_unset=True)
     if not values:
         raise HTTPException(400, "No changes supplied")
-    if "price" in values:
-        values["price_paise"] = round(values.pop("price") * 100)
     with db() as conn:
-        if not conn.execute("SELECT 1 FROM products WHERE id=?", (product_id,)).fetchone():
+        current = conn.execute("SELECT * FROM products WHERE id=?", (product_id,)).fetchone()
+        if not current:
             raise HTTPException(404, "Product not found")
+        merged = dict(current)
+        merged.update(values)
+        validate_publishable({
+            "name": merged["name"], "category": merged["category"],
+            "unit": merged["unit"], "description": merged["description"],
+            "image_url": merged["image_url"], "price": values.get("price", merged["price_paise"] / 100),
+            "stock": merged["stock"], "is_active": merged["is_active"],
+        })
+        if "price" in values:
+            values["price_paise"] = round(values.pop("price") * 100)
         columns = ", ".join(f"{key}=?" for key in values)
         conn.execute(f"UPDATE products SET {columns} WHERE id=?", (*values.values(), product_id))
         return product_out(conn.execute("SELECT * FROM products WHERE id=?", (product_id,)).fetchone())
