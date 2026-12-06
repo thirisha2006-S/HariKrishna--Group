@@ -49,3 +49,30 @@ def test_cancelled_order_restores_stock():
     response = client.patch(f"/admin/orders/{order['id']}/status", headers=HEADERS, json={"status":"cancelled"})
     assert response.status_code == 200
     assert client.get("/admin/products", headers=HEADERS).json()[0]["stock"] == 10
+
+def test_cannot_publish_unverified_product():
+    response = client.post("/admin/products", headers=HEADERS, json={
+        "id":"draft-1","name":"Draft Feed","category":"Poultry","price":0,
+        "unit":"25 kg bag","stock":0,"image_url":"","description":"","is_active":True
+    })
+    assert response.status_code == 422
+    assert "Cannot publish product" in response.json()["detail"]
+
+
+def test_can_publish_verified_product():
+    response = client.post("/admin/products", headers=HEADERS, json={
+        "id":"verified-1","name":"Verified Layer Feed","category":"Poultry",
+        "product_type":"Nutrition","price":250,"unit":"25 kg bag","stock":5,
+        "image_url":"https://example.com/approved-feed.jpg",
+        "description":"Client-verified feed listing.","is_active":True
+    })
+    assert response.status_code == 201
+    assert response.json()["is_active"] is True
+
+
+def test_draft_cannot_be_published_by_patch_without_required_details():
+    with db() as conn:
+        conn.execute("""INSERT INTO products(id,name,category,product_type,price_paise,unit,description,image_url,stock,is_active,created_at)
+        VALUES('draft-2','Draft Item','Poultry','General',0,'Each','','',0,0,'2026-01-01')""")
+    response = client.patch("/admin/products/draft-2", headers=HEADERS, json={"is_active":True})
+    assert response.status_code == 422
