@@ -58,8 +58,8 @@ export default function App() {
   const products = useMemo(() => catalog.filter(p =>
     (category === "All" || p.category === category) &&
     (p.name + " " + p.category + " " + p.type).toLowerCase().includes(search.toLowerCase())
-  ), [category, search]);
-  const cartItems = PRODUCTS.filter(p => (cart[p.id] || 0) > 0);
+  ), [catalog, category, search]);
+  const cartItems = catalog.filter(p => (cart[p.id] || 0) > 0);
   const cartCount = cartItems.reduce((n, p) => n + cart[p.id], 0);
   const total = cartItems.reduce((n, p) => n + p.price * cart[p.id], 0);
   const add = id => setCart(old => ({ ...old, [id]: (old[id] || 0) + 1 }));
