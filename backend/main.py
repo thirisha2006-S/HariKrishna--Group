@@ -1,17 +1,22 @@
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Optional
 
+import psycopg2
+from psycopg2.extras import DictCursor
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field
 
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 DB_PATH = os.getenv("DATABASE_PATH", os.path.join(os.path.dirname(__file__), "store.db"))
+USE_POSTGRES = DATABASE_URL.startswith(("postgres://", "postgresql://"))
 ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "")
-app = FastAPI(title="Hare Krishna Group API", version="1.0.0", description="Catalogue, inventory and order-request API.")
+app = FastAPI(title="Hare Krishna Group API", version="1.1.0", description="Catalogue, inventory and order-request API.")
 
 app.add_middleware(
     CORSMiddleware,
@@ -21,11 +26,43 @@ app.add_middleware(
     allow_headers=["Content-Type", "X-Admin-Key"],
 )
 
+
+class PostgresConnection:
+    """Small compatibility layer so the existing parameterized SQL works on PostgreSQL."""
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, sql, params=()):
+        cursor = self.connection.cursor()
+        cursor.execute(sql.replace("?", "%s"), params)
+        return cursor
+
+    def executescript(self, script):
+        cursor = self.connection.cursor()
+        for statement in script.split(";"):
+            if statement.strip():
+                cursor.execute(statement)
+        return cursor
+
+    def commit(self):
+        self.connection.commit()
+
+    def rollback(self):
+        self.connection.rollback()
+
+    def close(self):
+        self.connection.close()
+
+
 @contextmanager
 def db():
-    conn = sqlite3.connect(DB_PATH, timeout=15)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
+    if USE_POSTGRES:
+        raw = psycopg2.connect(DATABASE_URL, sslmode="require", cursor_factory=DictCursor, connect_timeout=15)
+        conn = PostgresConnection(raw)
+    else:
+        conn = sqlite3.connect(DB_PATH, timeout=15)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
     try:
         yield conn
         conn.commit()
@@ -35,9 +72,33 @@ def db():
     finally:
         conn.close()
 
+
 def init_db():
-    with db() as conn:
-        conn.executescript("""
+    if USE_POSTGRES:
+        schema = """
+        CREATE TABLE IF NOT EXISTS products (
+          id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL,
+          product_type TEXT NOT NULL DEFAULT 'General', price_paise BIGINT NOT NULL CHECK(price_paise >= 0),
+          unit TEXT NOT NULL DEFAULT 'Each', description TEXT NOT NULL DEFAULT '',
+          image_url TEXT NOT NULL DEFAULT '', stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0),
+          is_active BOOLEAN NOT NULL DEFAULT FALSE, created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS orders (
+          id BIGSERIAL PRIMARY KEY, customer_name TEXT NOT NULL,
+          phone TEXT NOT NULL, address TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '',
+          status TEXT NOT NULL DEFAULT 'pending', total_paise BIGINT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS order_items (
+          id BIGSERIAL PRIMARY KEY, order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+          product_id TEXT NOT NULL REFERENCES products(id), product_name TEXT NOT NULL,
+          quantity INTEGER NOT NULL CHECK(quantity > 0), unit_price_paise BIGINT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_products_active ON products(is_active, category);
+        """
+    else:
+        schema = """
         CREATE TABLE IF NOT EXISTS products (
           id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL,
           product_type TEXT NOT NULL DEFAULT 'General', price_paise INTEGER NOT NULL CHECK(price_paise >= 0),
@@ -58,11 +119,15 @@ def init_db():
         );
         CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at DESC);
         CREATE INDEX IF NOT EXISTS idx_products_active ON products(is_active, category);
-        """)
+        """
+    with db() as conn:
+        conn.executescript(schema)
+
 
 @app.on_event("startup")
 def startup():
     init_db()
+
 
 class ProductIn(BaseModel):
     id: str = Field(min_length=2, max_length=40, pattern=r"^[a-zA-Z0-9_-]+$")
@@ -76,6 +141,7 @@ class ProductIn(BaseModel):
     stock: int = Field(default=0, ge=0, le=1000000)
     is_active: bool = False
 
+
 class ProductPatch(BaseModel):
     name: Optional[str] = Field(default=None, min_length=2, max_length=120)
     category: Optional[str] = Field(default=None, min_length=2, max_length=60)
@@ -87,9 +153,11 @@ class ProductPatch(BaseModel):
     stock: Optional[int] = Field(default=None, ge=0, le=1000000)
     is_active: Optional[bool] = None
 
+
 class OrderLine(BaseModel):
     product_id: str
     quantity: int = Field(gt=0, le=1000)
+
 
 class OrderIn(BaseModel):
     customer_name: str = Field(min_length=2, max_length=120)
@@ -98,12 +166,15 @@ class OrderIn(BaseModel):
     notes: str = Field(default="", max_length=1000)
     items: list[OrderLine] = Field(min_length=1, max_length=50)
 
+
 class StatusIn(BaseModel):
     status: str = Field(pattern=r"^(pending|confirmed|packed|dispatched|completed|cancelled)$")
+
 
 def admin(x_admin_key: Optional[str] = Header(default=None)):
     if not ADMIN_API_KEY or x_admin_key != ADMIN_API_KEY:
         raise HTTPException(status_code=401, detail="A valid admin API key is required.")
+
 
 def product_out(row):
     d = dict(row)
@@ -111,17 +182,20 @@ def product_out(row):
     d["is_active"] = bool(d["is_active"])
     return d
 
+
 @app.get("/admin", include_in_schema=False)
 def admin_dashboard():
     return FileResponse(os.path.join(os.path.dirname(__file__), "admin.html"))
 
+
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "hare-krishna-group-api"}
+    return {"status": "ok", "service": "hare-krishna-group-api", "database": "postgresql" if USE_POSTGRES else "sqlite"}
+
 
 @app.get("/products")
 def list_products(category: Optional[str] = None, search: Optional[str] = Query(default=None, max_length=100)):
-    sql = "SELECT * FROM products WHERE is_active = 1"
+    sql = "SELECT * FROM products WHERE is_active = TRUE"
     args = []
     if category and category.lower() != "all":
         sql += " AND lower(category) = lower(?)"
@@ -134,13 +208,15 @@ def list_products(category: Optional[str] = None, search: Optional[str] = Query(
     with db() as conn:
         return [product_out(r) for r in conn.execute(sql, args).fetchall()]
 
+
 @app.get("/products/{product_id}")
 def get_product(product_id: str):
     with db() as conn:
-        row = conn.execute("SELECT * FROM products WHERE id=? AND is_active=1", (product_id,)).fetchone()
+        row = conn.execute("SELECT * FROM products WHERE id=? AND is_active=TRUE", (product_id,)).fetchone()
     if not row:
         raise HTTPException(404, "Product not found")
     return product_out(row)
+
 
 @app.post("/orders", status_code=201)
 def create_order(payload: OrderIn):
@@ -151,7 +227,8 @@ def create_order(payload: OrderIn):
         for line in payload.items:
             requested[line.product_id] = requested.get(line.product_id, 0) + line.quantity
         for product_id, quantity in requested.items():
-            row = conn.execute("SELECT * FROM products WHERE id=? AND is_active=1", (product_id,)).fetchone()
+            lock = " FOR UPDATE" if USE_POSTGRES else ""
+            row = conn.execute("SELECT * FROM products WHERE id=? AND is_active=TRUE" + lock, (product_id,)).fetchone()
             if not row:
                 raise HTTPException(404, f"Product {product_id} is unavailable")
             if row["stock"] < quantity:
@@ -160,32 +237,35 @@ def create_order(payload: OrderIn):
             selected.append((row, quantity))
         now = datetime.now(timezone.utc).isoformat()
         cur = conn.execute(
-            "INSERT INTO orders(customer_name,phone,address,notes,total_paise,created_at) VALUES(?,?,?,?,?,?)",
+            "INSERT INTO orders(customer_name,phone,address,notes,total_paise,created_at) VALUES(?,?,?,?,?,?) RETURNING id",
             (payload.customer_name.strip(), payload.phone.strip(), payload.address.strip(), payload.notes.strip(), total, now))
-        order_id = cur.lastrowid
+        order_id = cur.fetchone()["id"]
         for row, qty in selected:
             conn.execute("UPDATE products SET stock=stock-? WHERE id=? AND stock>=?", (qty, row["id"], qty))
             conn.execute("INSERT INTO order_items(order_id,product_id,product_name,quantity,unit_price_paise) VALUES(?,?,?,?,?)",
                          (order_id, row["id"], row["name"], qty, row["price_paise"]))
         return {"id": order_id, "status": "pending", "total": total / 100, "message": "Order request received. The team will contact you to confirm."}
 
+
 @app.get("/admin/products", dependencies=[Depends(admin)])
 def admin_products():
     with db() as conn:
         return [product_out(r) for r in conn.execute("SELECT * FROM products ORDER BY created_at DESC").fetchall()]
 
+
 @app.post("/admin/products", status_code=201, dependencies=[Depends(admin)])
 def add_product(payload: ProductIn):
-    with db() as conn:
-        try:
+    try:
+        with db() as conn:
             conn.execute("""INSERT INTO products(id,name,category,product_type,price_paise,unit,description,image_url,stock,is_active,created_at)
             VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
             (payload.id,payload.name,payload.category,payload.product_type,round(payload.price*100),payload.unit,
-             payload.description,payload.image_url,payload.stock,int(payload.is_active),datetime.now(timezone.utc).isoformat()))
-        except sqlite3.IntegrityError:
-            raise HTTPException(409, "Product ID already exists")
-        row = conn.execute("SELECT * FROM products WHERE id=?", (payload.id,)).fetchone()
-        return product_out(row)
+             payload.description,payload.image_url,payload.stock,payload.is_active,datetime.now(timezone.utc).isoformat()))
+            row = conn.execute("SELECT * FROM products WHERE id=?", (payload.id,)).fetchone()
+            return product_out(row)
+    except (sqlite3.IntegrityError, psycopg2.IntegrityError):
+        raise HTTPException(409, "Product ID already exists")
+
 
 @app.patch("/admin/products/{product_id}", dependencies=[Depends(admin)])
 def edit_product(product_id: str, payload: ProductPatch):
@@ -194,14 +274,13 @@ def edit_product(product_id: str, payload: ProductPatch):
         raise HTTPException(400, "No changes supplied")
     if "price" in values:
         values["price_paise"] = round(values.pop("price") * 100)
-    if "is_active" in values:
-        values["is_active"] = int(values["is_active"])
     with db() as conn:
         if not conn.execute("SELECT 1 FROM products WHERE id=?", (product_id,)).fetchone():
             raise HTTPException(404, "Product not found")
         columns = ", ".join(f"{key}=?" for key in values)
         conn.execute(f"UPDATE products SET {columns} WHERE id=?", (*values.values(), product_id))
         return product_out(conn.execute("SELECT * FROM products WHERE id=?", (product_id,)).fetchone())
+
 
 @app.get("/admin/orders", dependencies=[Depends(admin)])
 def admin_orders(status: Optional[str] = None):
@@ -220,6 +299,7 @@ def admin_orders(status: Optional[str] = None):
             result.append(item)
         return result
 
+
 @app.patch("/admin/orders/{order_id}/status", dependencies=[Depends(admin)])
 def update_order_status(order_id: int, payload: StatusIn):
     with db() as conn:
@@ -235,13 +315,14 @@ def update_order_status(order_id: int, payload: StatusIn):
         conn.execute("UPDATE orders SET status=? WHERE id=?", (payload.status, order_id))
         return {"id": order_id, "status": payload.status}
 
+
 @app.get("/admin/summary", dependencies=[Depends(admin)])
 def admin_summary():
     with db() as conn:
         return {
             "products": conn.execute("SELECT COUNT(*) FROM products").fetchone()[0],
-            "active_products": conn.execute("SELECT COUNT(*) FROM products WHERE is_active=1").fetchone()[0],
-            "low_stock": conn.execute("SELECT COUNT(*) FROM products WHERE is_active=1 AND stock<=5").fetchone()[0],
+            "active_products": conn.execute("SELECT COUNT(*) FROM products WHERE is_active=TRUE").fetchone()[0],
+            "low_stock": conn.execute("SELECT COUNT(*) FROM products WHERE is_active=TRUE AND stock<=5").fetchone()[0],
             "pending_orders": conn.execute("SELECT COUNT(*) FROM orders WHERE status='pending'").fetchone()[0],
             "total_orders": conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0],
         }
