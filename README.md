@@ -27,3 +27,37 @@ This first commit is a **front-end demo**, not a production commerce system. Cat
 ## Brand
 
 The exact brand phrase used in the app is **Hare Krishna Group**.
+
+
+## Backend API and admin dashboard
+
+A FastAPI + SQLite backend is included in `backend/`.
+
+### Run locally
+
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+# Set ADMIN_API_KEY to a long random value before starting.
+# Windows PowerShell: $env:ADMIN_API_KEY="your-long-secret"
+# macOS/Linux: export ADMIN_API_KEY="your-long-secret"
+uvicorn main:app --reload
+```
+
+- API health: `http://127.0.0.1:8000/health`
+- Interactive API docs: `http://127.0.0.1:8000/docs`
+- Admin dashboard: `http://127.0.0.1:8000/admin` (enter the admin API key)
+- Public catalogue: `GET /products`
+- Customer order request: `POST /orders`
+- Admin product, inventory, order and summary endpoints are protected by `X-Admin-Key`.
+
+### Deployment
+
+The root `render.yaml` defines a Render Docker web service and persistent disk. Create a Blueprint from this repository in Render. Render generates an `ADMIN_API_KEY`; copy it securely for the admin dashboard. Keep the persistent disk mounted at `/data` so SQLite data survives restarts. Do not commit real secrets.
+
+### Important integration and launch notes
+
+The API and admin dashboard are implemented as a backend foundation. The Expo storefront still uses its local sample catalogue and local cart; it has **not yet been wired to these API endpoints**. The database starts empty: create and publish verified products in the admin dashboard before expecting the public API to return products. Orders are order requests, not paid checkouts. Payment gateway, delivery charges/pincode rules, customer notifications, admin user accounts/roles, backups and production security review are not included. Use HTTPS, a strong secret, a restricted CORS allowlist, and a proper managed database before handling real customer data.
