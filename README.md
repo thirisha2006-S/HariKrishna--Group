@@ -52,6 +52,8 @@ uvicorn main:app --reload
 - Admin dashboard: `http://127.0.0.1:8000/admin` (enter the admin API key)
 - Public catalogue: `GET /products`
 - Customer order request: `POST /orders`
+
+For the Expo app, set `EXPO_PUBLIC_API_URL` to the deployed API base URL (no trailing slash) before starting/building the app. Example for local web/device testing: `EXPO_PUBLIC_API_URL=http://YOUR-LAN-IP:8000`. A physical phone cannot use `127.0.0.1` to reach the development computer.
 - Admin product, inventory, order and summary endpoints are protected by `X-Admin-Key`.
 
 ### Deployment
@@ -60,4 +62,4 @@ The root `render.yaml` defines a Render Docker web service and persistent disk. 
 
 ### Important integration and launch notes
 
-The API and admin dashboard are implemented as a backend foundation. The Expo storefront still uses its local sample catalogue and local cart; it has **not yet been wired to these API endpoints**. The database starts empty: create and publish verified products in the admin dashboard before expecting the public API to return products. Orders are order requests, not paid checkouts. Payment gateway, delivery charges/pincode rules, customer notifications, admin user accounts/roles, backups and production security review are not included. Use HTTPS, a strong secret, a restricted CORS allowlist, and a proper managed database before handling real customer data.
+The Expo storefront can load published products from the API and submit customer order requests when `EXPO_PUBLIC_API_URL` is configured. Without that variable, the app remains in sample/demo mode. The database starts empty: create and publish verified products in the admin dashboard before expecting the public API to return products. Orders are order requests, not paid checkouts. Payment gateway, delivery charges/pincode rules, customer notifications, admin user accounts/roles, backups and production security review are not included. Use HTTPS, a strong secret, a restricted CORS allowlist, and a proper managed database before handling real customer data.
