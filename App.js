@@ -54,7 +54,7 @@ export default function App() {
         setCatalog(items.map(p => ({ ...p, type: p.product_type, image: p.image_url || "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=900&q=80", rating: "—", tag: p.stock > 0 ? "In stock" : "Availability on request" })));
         setCatalogMode("live");
       })
-      .catch(() => setCatalogMode("offline"));
+      .catch(() => { setCatalog([]); setCatalogMode("offline"); });
   }, []);
 
   const products = useMemo(() => catalog.filter(p =>
