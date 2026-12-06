@@ -1,0 +1,33 @@
+research_id,observed_product_or_category_name,suggested_app_category,source_store,source_url,product_type,verification_notes,client_sells_this,confirmed_brand_or_sku,approved_image_url_or_file,image_reuse_permission,approved_price_inr,approved_stock,publish_approval
+SRC-001,Milk Replacer Feed,Cattle,AnimKart,https://animkart.com/,Feed / nutrition,"Product name observed on source site; verify manufacturer, pack size and suitability.",No,,,No,,,No
+SRC-002,Natural Liver Tonic for Cattle,Cattle,AnimKart,https://animkart.com/,Supplement / tonic,"Verify exact brand, ingredients, label and regulatory status.",No,,,No,,,No
+SRC-003,Cattle Mineral Mixture,Cattle,AnimKart,https://animkart.com/,Mineral supplement,Generic product type; confirm actual SKU.,No,,,No,,,No
+SRC-004,Shahi Calf Starter,Cattle,AnimKart,https://animkart.com/,Calf feed,Verify brand and exact formulation.,No,,,No,,,No
+SRC-005,Goat & Sheep Health and Nutrition Combo,Goat & Sheep,KK Nutrivet,https://kknutrivet.in/,Nutrition combo,Confirm component list and exact product availability.,No,,,No,,,No
+SRC-006,Goat Mineral Supplement,Goat & Sheep,AnimKart,https://animkart.com/,Mineral supplement,Generic product type; verify exact SKU.,No,,,No,,,No
+SRC-007,Gold Boosts,Poultry,AnimKart,https://animkart.com/,Poultry supplement,Name appears in more than one animal category on source; confirm species label before listing.,No,,,No,,,No
+SRC-008,Magic-3 Plus,Poultry,AnimKart,https://animkart.com/,Poultry health product,"Verify label, ingredients and approved claims.",No,,,No,,,No
+SRC-009,PCS (XP),Poultry,AnimKart,https://animkart.com/,Poultry health product,Verify full product name and label.,No,,,No,,,No
+SRC-010,Shine-Up Powder,Poultry,AnimKart,https://animkart.com/,Poultry supplement,"Verify exact brand, ingredients and pack size.",No,,,No,,,No
+SRC-011,PDON Complete Chick Brooding Starter Kit,Poultry,My Chicken Hub,https://www.mychickenhub.com/,Brooding equipment kit,"Source listing describes lamp, feeder and waterer; confirm components and electrical safety.",No,,,No,,,No
+SRC-012,PDON Automatic Nipple Drinker & Feeder Line Kit,Poultry,My Chicken Hub,https://www.mychickenhub.com/,Feeding and watering equipment,"Confirm unit count, compatibility and supplier.",No,,,No,,,No
+SRC-013,Poultry Feeder,Poultry,My Chicken Hub,https://www.mychickenhub.com/,Feeding equipment,Generic category candidate; confirm model and capacity.,No,,,No,,,No
+SRC-014,Poultry Waterer,Poultry,My Chicken Hub,https://www.mychickenhub.com/,Watering equipment,Generic category candidate; confirm model and capacity.,No,,,No,,,No
+SRC-015,Brotone Calcium & Vitamin Liver Tonic for Poultry,Poultry,Pet Vet Care,https://petvetcare.in/,Feed supplement / tonic,"Verify product label, ingredients and permitted claims.",No,,,No,,,No
+SRC-016,Ecare SE 200g,Poultry,Pet Vet Care,https://petvetcare.in/,Vitamin E and selenium supplement,Check label and species-specific directions.,No,,,No,,,No
+SRC-017,Vitagro Poultry Supplement,Poultry,Pet Vet Care,https://petvetcare.in/,Poultry supplement,"Verify exact pack size, manufacturer and claims.",No,,,No,,,No
+SRC-018,Chicktonic Oral Solution,Poultry,Pet Vet Care,https://petvetcare.in/,Poultry supplement,"Verify exact formulation, pack sizes and product label.",No,,,No,,,No
+SRC-019,AAYU-CURE Spray,Veterinary Supplies,MyAnimal,https://myanimal.in/,Wound-care product,Veterinary-use product; confirm label and professional guidance.,No,,,No,,,No
+SRC-020,AAYU PUPARID Liquid,Poultry,MyAnimal,https://myanimal.in/,Poultry litter / pest-control product,"Check active ingredients, label directions and legal use before listing.",No,,,No,,,No
+SRC-021,Pet Bath Brush,Pets,MyAnimal,https://myanimal.in/,Grooming accessory,Confirm model and image rights.,No,,,No,,,No
+SRC-022,Thrombofit Iron Supplement for Dogs & Cats,Pets,Pet Vet Care,https://petvetcare.in/,Pet supplement,Verify label and species-specific directions.,No,,,No,,,No
+SRC-023,Virbac Ostopet Liquid,Pets,Pet Vet Care,https://petvetcare.in/,Pet supplement,Confirm manufacturer-authorized product information and pack size.,No,,,No,,,No
+SRC-024,Himalaya Erina-EP Dusting Powder,Pets,Pet Vet Care,https://petvetcare.in/,Grooming / ectoparasite product,Check exact label and intended species.,No,,,No,,,No
+SRC-025,Dog Dry Food,Pets,AnimKart,https://animkart.com/,Pet food,Generic category candidate; confirm brand and pack size.,No,,,No,,,No
+SRC-026,Cat Food,Pets,AnimKart,https://animkart.com/,Pet food,Generic category candidate; confirm brand and pack size.,No,,,No,,,No
+SRC-027,Animal Plastic Ear Tag,Veterinary Supplies,AnimKart,https://animkart.com/,Livestock identification,"Confirm size, material and minimum order quantity.",No,,,No,,,No
+SRC-028,Stainless Steel Milk Bucket 25L,Farm Equipment,AnimKart,https://animkart.com/,Dairy equipment,"Confirm capacity, grade and dimensions.",No,,,No,,,No
+SRC-029,Poultry Vitamin and Electrolyte Supplements,Poultry,PrraniGanga,https://prraniganga.com/,Supplement category,Category-level candidate only; select exact brand/SKU with client.,No,,,No,,,No
+SRC-030,Poultry Dewormers,Poultry,PrraniGanga,https://prraniganga.com/,Veterinary medicine category,Prescription/regulated products require verification and appropriate controls; do not publish as generic OTC.,No,,,No,,,No
+SRC-031,Cattle Calcium and Mineral Supplements,Cattle,PrraniGanga,https://prraniganga.com/,Supplement category,Category-level candidate only; verify exact label and SKU.,No,,,No,,,No
+SRC-032,Animal Feed and Farm Equipment,Farm Equipment,PrraniGanga,https://prraniganga.com/,Equipment / feed category,Category-level candidate; split into exact products after client confirmation.,No,,,No,,,No
