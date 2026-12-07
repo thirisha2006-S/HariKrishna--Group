@@ -113,7 +113,23 @@ export default function App() {
   const [vetRequests, setVetRequests] = useState([]);
   const [vetPreferredDate, setVetPreferredDate] = useState("");
   const [orderNotes, setOrderNotes] = useState("");
+  const [showBrandIntro, setShowBrandIntro] = useState(true);
+  const introOpacity = useRef(new Animated.Value(1)).current;
+  const introScale = useRef(new Animated.Value(0.72)).current;
+  const introReveal = useRef(new Animated.Value(0)).current;
   const motion = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const reveal = Animated.parallel([
+      Animated.spring(introScale, { toValue: 1, speed: 1.2, bounciness: 7, useNativeDriver: true }),
+      Animated.timing(introReveal, { toValue: 1, duration: 1500, useNativeDriver: true })
+    ]);
+    reveal.start();
+    const closeTimer = setTimeout(() => {
+      Animated.timing(introOpacity, { toValue: 0, duration: 650, useNativeDriver: true }).start(() => setShowBrandIntro(false));
+    }, 4300);
+    return () => clearTimeout(closeTimer);
+  }, [introOpacity, introScale, introReveal]);
+
   useEffect(() => {
     const animation = Animated.loop(Animated.sequence([
       Animated.timing(motion, { toValue: 1, duration: 5200, useNativeDriver: true }),
@@ -537,12 +553,41 @@ export default function App() {
 
         <View style={s.footer}><View><Text style={s.footerBrand}>Harikrishna Group</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View><Text style={s.footerTagline}>Care for every creature. Support for every caretaker.</Text><Text style={s.finePrint}>© {new Date().getFullYear()} Harikrishna Group · Storefront preview</Text></View>
       </ScrollView>
+      {showBrandIntro ? (
+        <Animated.View style={[s.brandIntro, { opacity: introOpacity }]}>
+          <Image source={{ uri: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1800&q=90" }} style={s.introBackdrop} resizeMode="cover" />
+          <View style={s.introShade} />
+          <Animated.View style={[s.introContent, { transform: [{ scale: introScale }] }]}>
+            <View style={s.introEmblemOuter}>
+              <View style={s.introEmblem}>
+                <Text style={s.introFeather}>🪶</Text>
+                <Text style={s.introMonogram}>HK</Text>
+                <View style={s.introGoldLine} />
+                <Text style={s.introEmblemCaption}>HARE KRISHNA</Text>
+                <Text style={s.introEmblemGroup}>GROUP</Text>
+              </View>
+            </View>
+            <Animated.Text style={[s.introEyebrow, { opacity: introReveal }]}>A TRUSTED FARM & ANIMAL CARE DESTINATION</Animated.Text>
+            <Text style={s.introTitle}>Care for every creature.</Text>
+            <Text style={s.introSubtitle}>Support for every caretaker.</Text>
+            <View style={s.introGallery}>
+              <View style={s.introImageCard}><Image source={{uri:"https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=500&q=85"}} style={s.introGalleryImage}/><Text style={s.introImageLabel}>POULTRY</Text></View>
+              <View style={s.introImageCard}><Image source={{uri:"https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=500&q=85"}} style={s.introGalleryImage}/><Text style={s.introImageLabel}>LIVESTOCK</Text></View>
+              <View style={s.introImageCard}><Image source={{uri:"https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=500&q=85"}} style={s.introGalleryImage}/><Text style={s.introImageLabel}>PET CARE</Text></View>
+            </View>
+            <View style={s.introLoadingTrack}><Animated.View style={[s.introLoadingBar,{transform:[{scaleX:introReveal}]}]}/></View>
+            <Text style={s.introLoadingText}>WELCOME TO HARIKRISHNA GROUP</Text>
+          </Animated.View>
+          <Text style={s.introFooter}>ANIMAL CARE  ·  FARM SUPPLIES  ·  WHOLESALE</Text>
+        </Animated.View>
+      ) : null}
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
   orb:{position:"absolute",borderRadius:999,opacity:.22},orbOne:{width:250,height:250,backgroundColor:"#D8B56A",right:"28%",top:-125},orbTwo:{width:190,height:190,backgroundColor:"#34517D",right:-65,bottom:-100},
+  brandIntro:{position:"absolute",left:0,right:0,top:0,bottom:0,zIndex:999,backgroundColor:"#061329",alignItems:"center",justifyContent:"center",overflow:"hidden"},introBackdrop:{position:"absolute",width:"100%",height:"100%",opacity:.42},introShade:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(4,13,31,0.72)"},introContent:{width:"100%",maxWidth:650,alignItems:"center",paddingHorizontal:22},introEmblemOuter:{width:178,height:178,borderRadius:42,borderWidth:2,borderColor:"#D8B56A",padding:7,backgroundColor:"rgba(8,24,49,0.9)",shadowColor:"#D8B56A",shadowOpacity:.35,shadowRadius:28,shadowOffset:{width:0,height:0},elevation:12},introEmblem:{flex:1,borderRadius:34,borderWidth:1,borderColor:"#9D7B3D",alignItems:"center",justifyContent:"center",backgroundColor:"#102544"},introFeather:{fontSize:26,marginBottom:-4},introMonogram:{fontSize:68,lineHeight:75,fontWeight:"900",color:"#E8C36F",letterSpacing:-5,textShadowColor:"#6E4A18",textShadowOffset:{width:1,height:3},textShadowRadius:5},introGoldLine:{height:2,width:76,backgroundColor:"#D8B56A",marginTop:1,marginBottom:7},introEmblemCaption:{fontSize:10,fontWeight:"900",letterSpacing:2.1,color:"#F5E4B8"},introEmblemGroup:{fontSize:9,fontWeight:"800",letterSpacing:4,color:"#D8B56A",marginTop:2},introEyebrow:{fontSize:9,fontWeight:"900",letterSpacing:2.2,color:"#E6C77F",marginTop:26,textAlign:"center"},introTitle:{fontSize:30,fontWeight:"900",color:"#FFF9EA",textAlign:"center",marginTop:15,letterSpacing:-.7},introSubtitle:{fontSize:14,color:"#E1D1AB",marginTop:7,textAlign:"center"},introGallery:{flexDirection:"row",gap:10,marginTop:30,width:"100%",maxWidth:460},introImageCard:{flex:1,height:104,borderRadius:13,overflow:"hidden",borderWidth:1,borderColor:"#C8A45D",backgroundColor:"#172F50"},introGalleryImage:{width:"100%",height:"100%",opacity:.82},introImageLabel:{position:"absolute",bottom:0,left:0,right:0,textAlign:"center",paddingVertical:6,backgroundColor:"rgba(5,17,37,.78)",fontSize:8,fontWeight:"900",letterSpacing:1.4,color:"#F5D98F"},introLoadingTrack:{height:2,width:160,backgroundColor:"rgba(230,199,127,.25)",marginTop:29,overflow:"hidden"},introLoadingBar:{height:2,width:"100%",backgroundColor:"#E6C77F",transformOrigin:"left"},introLoadingText:{fontSize:8,color:"#D8C9A7",fontWeight:"800",letterSpacing:2,marginTop:12},introFooter:{position:"absolute",bottom:28,fontSize:8,color:"#D8C9A7",letterSpacing:2,fontWeight:"800",textAlign:"center"},
   safe:{flex:1,backgroundColor:"#F5F1E8"}, announcement:{backgroundColor:"#D8B56A",paddingVertical:9,paddingHorizontal:22,alignItems:"center"},announcementText:{color:"#152744",fontSize:9,letterSpacing:1.5,fontWeight:"900"},
   header:{minHeight:78,backgroundColor:"#102544",borderBottomWidth:1,borderColor:"#293E5D",paddingHorizontal:22,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},brand:{flexDirection:"row",alignItems:"center",gap:11},logo:{width:44,height:44,borderRadius:14,backgroundColor:"#D8B56A",borderWidth:1,borderColor:"#F0D99F",alignItems:"center",justifyContent:"center"},logoText:{color:"#102544",fontWeight:"900",fontSize:15},brandName:{fontSize:16,fontWeight:"900",color:"#FFFDF7",letterSpacing:.2},brandCaption:{fontSize:8,letterSpacing:1.45,color:"#D8C9A7",fontWeight:"800",marginTop:4},nav:{flexDirection:"row",gap:25,alignItems:"center"},navLink:{paddingVertical:11,borderBottomWidth:2,borderColor:"transparent"},navSelected:{borderColor:"#D8B56A"},navText:{fontSize:12,color:"#D6DCE5",fontWeight:"700"},navTextSelected:{color:"#F1D99E"},bagButton:{backgroundColor:"#D8B56A",paddingHorizontal:18,paddingVertical:12,borderRadius:25},bagText:{color:"#102544",fontWeight:"900",fontSize:11},mobileNav:{flexDirection:"row",justifyContent:"space-around",paddingVertical:13,backgroundColor:"#172F50",borderBottomWidth:1,borderColor:"#344967"},mobileNavText:{fontSize:11,color:"#D6DCE5",fontWeight:"800"},
   content:{width:"100%",maxWidth:1400,alignSelf:"center",paddingHorizontal:22,paddingTop:24,paddingBottom:46},hero:{backgroundColor:"#102544",borderRadius:26,padding:25,gap:20,overflow:"hidden",position:"relative",borderWidth:1,borderColor:"#C9A65E"},heroDesktop:{flexDirection:"row",padding:42,minHeight:390},heroCopy:{flex:1,justifyContent:"center",paddingVertical:8},kicker:{fontSize:9,color:"#8A6A2E",letterSpacing:1.9,fontWeight:"900"},heroKicker:{fontSize:10,color:"#E3C77F",letterSpacing:2.1,fontWeight:"900"},heroTitle:{fontSize:43,lineHeight:49,fontWeight:"900",color:"#FFFDF7",letterSpacing:-1.5,marginTop:14,maxWidth:570},heroDescription:{fontSize:13,lineHeight:23,color:"#E1E6ED",maxWidth:460,marginTop:14},primaryButton:{alignSelf:"flex-start",backgroundColor:"#D8B56A",paddingHorizontal:22,paddingVertical:15,borderRadius:28,marginTop:22,shadowColor:"#000",shadowOpacity:.18,shadowRadius:12,shadowOffset:{width:0,height:5},elevation:3},primaryButtonText:{color:"#102544",fontWeight:"900",fontSize:11},heroFootnote:{color:"#EAF0F8",fontSize:10,fontWeight:"700",marginTop:20},heroCategoryLinks:{flexDirection:"row",flexWrap:"wrap",alignItems:"center",gap:9,marginTop:22},heroCategoryLink:{color:"#FFFDF7",fontSize:11,fontWeight:"800",textDecorationLine:"underline",textDecorationColor:"#D8B56A"},heroCategoryDot:{color:"#D8B56A",fontSize:14,fontWeight:"900"},heroVisual:{flex:1,minHeight:230,borderRadius:18,overflow:"hidden",borderWidth:1,borderColor:"#B99653"},heroImage:{width:"100%",height:"100%",minHeight:230},
