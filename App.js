@@ -759,4 +759,4 @@ const s = StyleSheet.create({
   footer:{backgroundColor:"#050B14",borderRadius:14,marginTop:42,padding:23,gap:11,borderWidth:1,borderColor:"#26364D"},
   footerBrand:{fontSize:16,fontWeight:"900",color:"#FFFDF7"},
   footerTagline:{fontSize:10,color:"#D6C59F"},
-\n});;
+});;
