@@ -77,7 +77,7 @@ const API_BASE = (process.env.EXPO_PUBLIC_API_URL || "").replace(/\/$/, "");
 export default function App() {
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
-  const isPhone = width < 540;
+  const isPhone = width < 760;
   const [page, setPage] = useState("Shop");
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
@@ -205,14 +205,14 @@ export default function App() {
       <StatusBar barStyle="light-content" backgroundColor="#102A56" />
       <View style={[s.announcement, isPhone && s.phoneAnnouncement]}><Text style={[s.announcementText, isPhone && s.phoneAnnouncementText]}>THE FARM & ANIMAL CARE COLLECTION  ·  CURATED BY PALAMANER HARIKRISHNA GROUP</Text></View>
       <View style={[s.header, isPhone && s.phoneHeader]}>
-        <Pressable style={s.brand} onPress={() => navigate("Shop")}>
+        <Pressable style={[s.brand, isPhone && s.phoneBrand]} onPress={() => navigate("Shop")}>
           <Image source={{ uri: "https://raw.githubusercontent.com/thirisha2006-S/HariKrishna--Group/main/assets/hk-group-logo.svg?v=palamaner" }} style={isPhone ? { width: 40, height: 40, borderRadius: 10 } : { width: 50, height: 50, borderRadius: 13 }} resizeMode="contain" />
           <View style={{flex:1,minWidth:0}}><Text numberOfLines={1} adjustsFontSizeToFit style={[s.brandName, isPhone && {fontSize:11,letterSpacing:0.1} ]}>PALAMANER HARIKRISHNA GROUP</Text><Text numberOfLines={1} style={[s.brandCaption, isPhone && {fontSize:7,letterSpacing:0.8}]}>ANIMAL CARE & FARM SUPPLIES</Text></View>
         </Pressable>
         {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
           <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)} style={[s.navLink, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navSelected]}><Text style={[s.navText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " (" + cartCount + ")" : ""}</Text></Pressable>
         )}</View> : null}
-        <Pressable style={s.bagButton} onPress={() => navigate("Cart")}><Text style={s.bagText}>Bag · {cartCount}</Text></Pressable>
+        <Pressable style={[s.bagButton, isPhone && s.phoneBagButton]} onPress={() => navigate("Cart")}><Text style={[s.bagText, isPhone && s.phoneBagText]}>Bag · {cartCount}</Text></Pressable>
       </View>
       {!desktop ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.mobileNavScroll} contentContainerStyle={s.mobileNav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
         <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)} style={s.mobileNavItem}><Text style={[s.mobileNavText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " · "+cartCount : ""}</Text></Pressable>
@@ -764,7 +764,10 @@ const s = StyleSheet.create({
   /* Phone-first layout refinements */
   phoneAnnouncement:{paddingHorizontal:12,paddingVertical:7,minHeight:0},
   phoneAnnouncementText:{fontSize:8,lineHeight:12,letterSpacing:1.2,textAlign:"center"},
-  phoneHeader:{minHeight:62,paddingHorizontal:10,paddingVertical:8,gap:6},
+  phoneHeader:{minHeight:60,paddingHorizontal:10,paddingVertical:8,gap:8},
+  phoneBrand:{flex:1,minWidth:0,gap:8},
+  phoneBagButton:{paddingHorizontal:12,paddingVertical:10,borderRadius:12,flexShrink:0},
+  phoneBagText:{fontSize:10},
   mobileNavScroll:{flexGrow:0,backgroundColor:"#0C1728",borderBottomWidth:1,borderColor:"#26364D"},
   mobileNav:{flexDirection:"row",alignItems:"center",gap:5,paddingHorizontal:10,paddingVertical:8},
   mobileNavItem:{paddingHorizontal:13,paddingVertical:10,borderRadius:18,backgroundColor:"#142238",minHeight:38,justifyContent:"center"},
