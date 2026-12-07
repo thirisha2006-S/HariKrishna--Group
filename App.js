@@ -190,12 +190,12 @@ export default function App() {
           <View style={s.logo}><Text style={s.logoText}>HK</Text></View>
           <View><Text style={s.brandName}>Harikrishna Group</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View>
         </Pressable>
-        {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Bulk Deals", "Vet Chat", "Categories", "Cart", "Contact"].map(x =>
+        {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
           <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)} style={[s.navLink, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navSelected]}><Text style={[s.navText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " (" + cartCount + ")" : ""}</Text></Pressable>
         )}</View> : null}
         <Pressable style={s.bagButton} onPress={() => navigate("Cart")}><Text style={s.bagText}>Bag · {cartCount}</Text></Pressable>
       </View>
-      {!desktop ? <View style={s.mobileNav}>{["Shop", "Wholesale", "Bulk Deals", "Vet Chat", "Categories", "Cart", "Contact"].map(x =>
+      {!desktop ? <View style={s.mobileNav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
         <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)}><Text style={[s.mobileNavText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}</Text></Pressable>
       )}</View> : null}
 
@@ -209,6 +209,9 @@ export default function App() {
               <Text style={s.heroTitle}>Good care starts{ "\n" }with the right essentials.</Text>
               <Text style={s.heroDescription}>Shop thoughtfully selected supplies for poultry, livestock and the pets who are part of your family.</Text>
               <Pressable style={s.primaryButton} onPress={() => { setCategory("All"); setSearch(""); navigate("Categories"); }}><Text style={s.primaryButtonText}>Explore the range  →</Text></Pressable>
+              <Pressable onPress={() => navigate("Doctor Chat")} style={{marginTop:10,alignSelf:"flex-start",paddingHorizontal:18,paddingVertical:13,borderRadius:12,borderWidth:1.5,borderColor:"#D8B56A",backgroundColor:"#FFF9EC"}}>
+                <Text style={{fontSize:11,fontWeight:"900",color:"#152744"}}>✚  Talk to a Veterinary Doctor  →</Text>
+              </Pressable>
               <View style={s.heroCategoryLinks}>
                 {["Poultry", "Cattle", "Pets", "Goat & Sheep"].map((name, index) => (
                   <React.Fragment key={name}>
@@ -441,10 +444,10 @@ export default function App() {
           <Text style={s.finePrint}>Frontend preview only: requirement drafts and quotation entries remain in the current app session. Supplier cards are placeholders. No supplier is verified, no tender is published and no quotation is transmitted or stored on the server.</Text>
         </> : null}
 
-        {page === "Vet Chat" && !product ? <>
+        {page === "Doctor Chat" && !product ? <>
           <View style={{backgroundColor:"#102544",borderRadius:23,padding:desktop?32:22,borderWidth:1,borderColor:"#D8B56A",marginBottom:20}}>
             <Text style={{fontSize:9,letterSpacing:2,fontWeight:"900",color:"#E3C77F"}}>HARIKRISHNA GROUP · VETERINARY CARE</Text>
-            <Text style={{fontSize:desktop?34:28,lineHeight:desktop?41:35,fontWeight:"900",color:"#FFFDF7",marginTop:10}}>Veterinary Doctor Connect</Text>
+            <Text style={{fontSize:desktop?34:28,lineHeight:desktop?41:35,fontWeight:"900",color:"#FFFDF7",marginTop:10}}>Doctor Chat</Text>
             <Text style={{fontSize:12,lineHeight:21,color:"#E1E6ED",marginTop:9,maxWidth:690}}>Prepare a consultation request for your animal and keep your questions organised. A registered veterinarian must review and respond before this becomes a real doctor chat service.</Text>
             <View style={{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:17}}>
               {["Animal-specific requests","Photo-ready case notes","Consultation planning"].map(x=><View key={x} style={{backgroundColor:"#263D5D",padding:10,borderRadius:10}}><Text style={{fontSize:9,color:"#F1D99E",fontWeight:"800"}}>{x}</Text></View>)}
