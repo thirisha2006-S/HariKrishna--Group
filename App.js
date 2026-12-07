@@ -187,7 +187,7 @@ export default function App() {
       <View style={s.announcement}><Text style={s.announcementText}>HARIKRISHNA GROUP  ·  ANIMAL CARE & FARM SUPPLIES</Text></View>
       <View style={s.header}>
         <Pressable style={s.brand} onPress={() => navigate("Shop")}>
-          <View style={s.logo}><Text style={s.logoText}>HK</Text></View>
+          <Image source={{ uri: "https://raw.githubusercontent.com/thirisha2006-S/HariKrishna--Group/main/assets/hk-group-logo.svg" }} style={{ width: 50, height: 50, borderRadius: 13 }} resizeMode="contain" />
           <View><Text style={s.brandName}>Harikrishna Group</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View>
         </Pressable>
         {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
