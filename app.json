@@ -17,8 +17,7 @@
       "name": "Harikrishna Group",
       "shortName": "Harikrishna",
       "themeColor": "#102A56",
-      "backgroundColor": "#F4F7FC",
-      "favicon": "./assets/hk-group-logo.svg"
+      "backgroundColor": "#F4F7FC"
     }
   }
 }
