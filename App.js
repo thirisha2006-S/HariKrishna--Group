@@ -126,7 +126,7 @@ export default function App() {
     const animalMatch = p.category === finderAnimal || p.category === "Veterinary Supplies";
     const searchable = (p.name + " " + p.type + " " + p.description + " " + p.category).toLowerCase();
     const needMatch = !selectedNeed.terms.length || selectedNeed.terms.some(term => searchable.includes(term));
-    const queryTerms = finderQuery.trim().toLowerCase().split(/\\s+/).filter(Boolean);
+    const queryTerms = finderQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const queryMatch = !queryTerms.length || queryTerms.some(term => searchable.includes(term));
     return animalMatch && needMatch && queryMatch;
   }).slice(0, 4);
