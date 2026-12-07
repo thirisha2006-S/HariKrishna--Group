@@ -245,7 +245,7 @@ export default function App() {
                 ))}
               </View>
             </View>
-            <View style={[s.heroVisual, isPhone && s.phoneHeroVisual]}><Image source={{ uri: "https://www.hindustanengineering.in/__l5e/assets-v1/f691a5fd-fad9-469a-838c-8cc6b8d81ff8/animal-feed-hero.jpg" }} style={s.heroImage} resizeMode="cover" /></View>
+            <View style={[s.heroVisual, isPhone && s.phoneHeroVisual]}><Image source={{ uri: "https://www.hindustanengineering.in/__l5e/assets-v1/f691a5fd-fad9-469a-838c-8cc6b8d81ff8/animal-feed-hero.jpg" }} style={[s.heroImage, isPhone && s.phoneHeroImage]} resizeMode="cover" /></View>
           </View>
           <View style={s.benefits}>
             {[
@@ -776,14 +776,15 @@ const s = StyleSheet.create({
   mobileNavItem:{paddingHorizontal:13,paddingVertical:10,borderRadius:18,backgroundColor:"#142238",minHeight:38,justifyContent:"center"},
   mobileNavText:{fontSize:11,color:"#D6DCE5",fontWeight:"800"},
   phoneContent:{paddingHorizontal:13,paddingTop:14,paddingBottom:34},
-  phoneHero:{padding:10,borderRadius:13,minHeight:0,gap:9,width:"100%",alignSelf:"stretch",flexDirection:"row",alignItems:"stretch"},
-  phoneHeroCopy:{width:"54%",minWidth:0,flex:1,paddingVertical:0,justifyContent:"center"},
-  phoneHeroTitle:{fontSize:width < 430 ? 17 : 21,lineHeight:width < 430 ? 21 : 26,letterSpacing:-.35,marginTop:7,maxWidth:"100%",width:"100%"},
-  phoneHeroDescription:{fontSize:width < 430 ? 8 : 10,lineHeight:width < 430 ? 12 : 15,marginTop:7,maxWidth:"100%",width:"100%"},
-  phoneHeroButton:{alignSelf:"stretch",alignItems:"center",marginTop:9,paddingHorizontal:5,paddingVertical:9,borderRadius:8},
-  phoneDoctorButton:{alignSelf:"stretch",alignItems:"center",marginTop:6,paddingVertical:8,paddingHorizontal:4,borderRadius:8},
-  phoneCategoryLinks:{marginTop:8,gap:4,flexDirection:"row",flexWrap:"wrap"},
-  phoneHeroVisual:{minHeight:0,height:"auto",width:"43%",flex:1,borderRadius:10,alignSelf:"stretch"},
+  phoneHero:{padding:14,borderRadius:16,minHeight:390,gap:14,width:"100%",alignSelf:"stretch",flexDirection:"row",alignItems:"center"},
+  phoneHeroCopy:{width:"48%",minWidth:0,flexGrow:0,flexShrink:1,flexBasis:"48%",paddingVertical:8,justifyContent:"center"},
+  phoneHeroTitle:{fontSize:width < 430 ? 18 : 22,lineHeight:width < 430 ? 22 : 27,letterSpacing:-.35,marginTop:9,maxWidth:"100%",width:"100%"},
+  phoneHeroDescription:{fontSize:width < 430 ? 9 : 11,lineHeight:width < 430 ? 13 : 17,marginTop:8,maxWidth:"100%",width:"100%"},
+  phoneHeroButton:{alignSelf:"stretch",alignItems:"center",marginTop:10,paddingHorizontal:5,paddingVertical:10,borderRadius:8},
+  phoneDoctorButton:{alignSelf:"stretch",alignItems:"center",marginTop:7,paddingVertical:9,paddingHorizontal:5,borderRadius:8},
+  phoneCategoryLinks:{marginTop:9,gap:4,flexDirection:"row",flexWrap:"wrap"},
+  phoneHeroVisual:{width:"48%",flexGrow:0,flexShrink:1,flexBasis:"48%",height:300,minHeight:300,borderRadius:11,alignSelf:"center"},
+  phoneHeroImage:{width:"100%",height:300,minHeight:300},
   phoneSectionTitle:{fontSize:20,lineHeight:26},
   phoneSectionHeader:{marginTop:27,marginBottom:12,alignItems:"flex-start"},
   phonePlannerPanel:{padding:15,borderRadius:15,marginTop:18},
