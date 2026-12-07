@@ -77,7 +77,7 @@ const API_BASE = (process.env.EXPO_PUBLIC_API_URL || "").replace(/\/$/, "");
 export default function App() {
   const { width } = useWindowDimensions();
   const wideScreen = width >= 900;
-  const desktop = wideScreen || width < 760;
+  const desktop = width >= 760;
   const isPhone = width < 760;
   const [page, setPage] = useState("Shop");
   const [category, setCategory] = useState("All");
