@@ -215,9 +215,9 @@ export default function App() {
         )}</View> : null}
         <Pressable style={[s.bagButton, isPhone && s.phoneBagButton]} onPress={() => navigate("Cart")}><Text style={[s.bagText, isPhone && s.phoneBagText]}>Bag · {cartCount}</Text></Pressable>
       </View>
-      {!wideScreen ? <View style={s.mobileNavScroll}><View style={s.mobileNav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
-        <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)} style={[s.mobileNavItem, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.mobileNavItemSelected]}><Text numberOfLines={1} adjustsFontSizeToFit style={[s.mobileNavText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " · "+cartCount : ""}</Text></Pressable>
-      )}</View></View> : null}
+      {!wideScreen ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.mobileNavScroll} contentContainerStyle={s.mobileNav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
+        <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)} style={[s.mobileNavItem, (x === "Bulk Deals" ? page === "Business Hub" : x === page) && s.mobileNavItemSelected]}><Text numberOfLines={1} style={[s.mobileNavText, (x === "Bulk Deals" ? page === "Business Hub" : x === page) && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " · "+cartCount : ""}</Text></Pressable>
+      )}</ScrollView> : null}
 
       <ScrollView contentContainerStyle={[s.content, isPhone && s.phoneContent]} showsVerticalScrollIndicator={false}>
         {page === "Shop" && !product ? <>
@@ -574,6 +574,18 @@ export default function App() {
 
         <View style={[s.footer, isPhone && s.phoneFooter]}><View><Text style={s.footerBrand}>PALAMANER HARIKRISHNA GROUP</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View><Text style={s.footerTagline}>Care for every creature. Support for every caretaker.</Text><Text style={s.finePrint}>© {new Date().getFullYear()} PALAMANER HARIKRISHNA GROUP · Storefront preview</Text></View>
       </ScrollView>
+      {!wideScreen ? <View style={s.phoneTabBar}>
+        {[
+          {label:"Home",icon:"⌂",target:"Shop"},
+          {label:"Shop",icon:"▦",target:"Categories"},
+          {label:"Wholesale",icon:"▤",target:"Wholesale"},
+          {label:"Doctor",icon:"✚",target:"Doctor Chat"},
+          {label:"Bag",icon:"▢",target:"Cart"}
+        ].map(tab => <Pressable key={tab.label} onPress={() => navigate(tab.target)} style={s.phoneTab}>
+          <Text style={[s.phoneTabIcon, (page === tab.target || (tab.label === "Home" && page === "Shop")) && s.phoneTabActive]}>{tab.icon}</Text>
+          <Text style={[s.phoneTabLabel, (page === tab.target || (tab.label === "Home" && page === "Shop")) && s.phoneTabActive]}>{tab.label}{tab.label === "Bag" && cartCount ? " · "+cartCount : ""}</Text>
+        </Pressable>)}
+      </View> : null}
       {showBrandIntro ? (
         <Animated.View style={[s.brandIntro, { opacity: introOpacity }]}>
           <Image source={{ uri: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1800&q=90" }} style={s.introBackdrop} resizeMode="cover" />
@@ -772,11 +784,16 @@ const s = StyleSheet.create({
   phoneBrand:{flex:1,minWidth:0,gap:8},
   phoneBagButton:{paddingHorizontal:12,paddingVertical:10,borderRadius:12,flexShrink:0},
   phoneBagText:{fontSize:10},
-  mobileNavScroll:{width:"100%",flexGrow:0,backgroundColor:"#0C1728",borderBottomWidth:1,borderColor:"#26364D",paddingHorizontal:8,paddingVertical:7},
-  mobileNav:{width:"100%",flexDirection:"row",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between"},
-  mobileNavItem:{width:"23%",flexGrow:0,flexShrink:0,flexBasis:"23%",minWidth:0,marginBottom:6,paddingHorizontal:2,paddingVertical:9,borderRadius:12,backgroundColor:"#142238",minHeight:38,alignItems:"center",justifyContent:"center"},
-  mobileNavText:{fontSize:9,color:"#D6DCE5",fontWeight:"800",textAlign:"center",includeFontPadding:false},
-  phoneContent:{paddingHorizontal:13,paddingTop:14,paddingBottom:34},
+  mobileNavScroll:{width:"100%",flexGrow:0,backgroundColor:"#0C1728",borderBottomWidth:1,borderColor:"#26364D",paddingHorizontal:9,paddingVertical:8},
+  mobileNav:{flexDirection:"row",flexWrap:"nowrap",alignItems:"center",justifyContent:"flex-start",gap:7,paddingRight:10},
+  mobileNavItem:{flexGrow:0,flexShrink:0,minWidth:76,paddingHorizontal:13,paddingVertical:10,borderRadius:20,backgroundColor:"#142238",minHeight:36,alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#293A52"},
+  mobileNavText:{fontSize:10,color:"#D6DCE5",fontWeight:"800",textAlign:"center",includeFontPadding:false},
+  phoneTabBar:{position:"absolute",left:0,right:0,bottom:0,minHeight:68,backgroundColor:"#080F1C",borderTopWidth:1,borderColor:"#2A3B54",flexDirection:"row",alignItems:"center",justifyContent:"space-around",paddingHorizontal:4,paddingTop:7,paddingBottom:9,zIndex:20},
+  phoneTab:{flex:1,minWidth:0,alignItems:"center",justifyContent:"center",gap:3,paddingVertical:3},
+  phoneTabIcon:{fontSize:19,color:"#8793A4",fontWeight:"700"},
+  phoneTabLabel:{fontSize:9,color:"#AAB4C2",fontWeight:"800"},
+  phoneTabActive:{color:"#E8C779"},
+  phoneContent:{paddingHorizontal:13,paddingTop:14,paddingBottom:118},
   phoneHero:{padding:14,borderRadius:16,minHeight:390,gap:14,width:"100%",alignSelf:"stretch",flexDirection:"row",alignItems:"center"},
   phoneHeroCopy:{width:"48%",minWidth:0,flexGrow:0,flexShrink:1,flexBasis:"48%",paddingVertical:8,justifyContent:"center"},
   phoneHeroTitle:{fontSize:18,lineHeight:22,letterSpacing:-.35,marginTop:9,maxWidth:"100%",width:"100%"},
