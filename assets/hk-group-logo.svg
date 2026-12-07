@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a6"/><stop offset=".45" stop-color="#e5b84e"/><stop offset="1" stop-color="#9b6418"/></linearGradient>
+ <radialGradient id="navy"><stop stop-color="#183d70"/><stop offset="1" stop-color="#07152f"/></radialGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#70c84c"/><stop offset="1" stop-color="#07552f"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect x="9" y="9" width="494" height="494" rx="86" fill="#020b1c" opacity=".45" filter="url(#shadow)"/>
+<rect x="15" y="15" width="482" height="482" rx="78" fill="url(#navy)" stroke="url(#gold)" stroke-width="10"/>
+<path d="M82 250 Q60 115 190 66 Q300 23 420 105" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+<path d="M252 64 Q313 28 382 60 Q352 112 282 119 Q299 85 252 64Z" fill="url(#green)" stroke="#b7d96a" stroke-width="3"/>
+<path d="M310 85 Q347 51 371 73 Q347 89 310 85Z" fill="#16b8cc"/>
+<path d="M177 126 Q255 91 338 111" fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/>
+<path d="M192 118 l-8 -18 M323 111 l8 -18" stroke="#f7d77b" stroke-width="7" stroke-linecap="round"/>
+<path d="M248 58 v38 M232 58 v38 M264 58 v38" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+<path d="M248 86 l-7 13 7 10 7-10Z" fill="#e34b35"/>
+<text x="256" y="245" text-anchor="middle" font-family="Georgia,serif" font-size="116" font-weight="bold" fill="url(#gold)" stroke="#8b5b18" stroke-width="2">HK</text>
+<path d="M93 268 Q256 307 419 268" fill="none" stroke="url(#gold)" stroke-width="5"/>
+<text x="256" y="319" text-anchor="middle" font-family="Georgia,serif" font-size="39" font-weight="bold" fill="#f6d47a">Hare Krishna</text>
+<text x="256" y="360" text-anchor="middle" font-family="Georgia,serif" font-size="35" font-weight="bold" fill="#fff8e8">GROUP</text>
+<g fill="url(#gold)" stroke="#fff0b5" stroke-width="2">
+ <path d="M87 410 Q108 373 130 410 Q151 387 164 421 L148 442 H99Z"/>
+ <path d="M180 424 Q187 389 222 389 Q257 389 263 424 L250 448 H193Z"/>
+ <path d="M290 423 Q299 392 329 393 Q356 396 365 425 L351 448 H304Z"/>
+ <path d="M395 399 h18 v34 h-18z M386 433 h44 l-7 12 h-30z"/>
+</g>
+<g fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"><path d="M79 456 Q256 490 433 456"/><path d="M388 397 h37 l-7 27 h-35z"/></g>
+<g fill="url(#green)"><path d="M145 458 Q119 421 93 440 Q111 473 145 458Z"/><path d="M367 458 Q391 420 419 439 Q402 474 367 458Z"/></g>
+<circle cx="256" cy="398" r="5" fill="#e7bd5e"/>
+</svg>
