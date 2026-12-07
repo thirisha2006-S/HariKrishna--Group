@@ -76,7 +76,8 @@ const API_BASE = (process.env.EXPO_PUBLIC_API_URL || "").replace(/\/$/, "");
 
 export default function App() {
   const { width } = useWindowDimensions();
-  const desktop = width >= 900;
+  const wideScreen = width >= 900;
+  const desktop = wideScreen || width < 760;
   const isPhone = width < 760;
   const [page, setPage] = useState("Shop");
   const [category, setCategory] = useState("All");
@@ -209,12 +210,12 @@ export default function App() {
           <Image source={{ uri: "https://raw.githubusercontent.com/thirisha2006-S/HariKrishna--Group/main/assets/hk-group-logo.svg?v=palamaner" }} style={isPhone ? { width: 40, height: 40, borderRadius: 10 } : { width: 50, height: 50, borderRadius: 13 }} resizeMode="contain" />
           <View style={{flex:1,minWidth:0}}><Text numberOfLines={1} adjustsFontSizeToFit style={[s.brandName, isPhone && {fontSize:11,letterSpacing:0.1} ]}>PALAMANER HARIKRISHNA GROUP</Text><Text numberOfLines={1} style={[s.brandCaption, isPhone && {fontSize:7,letterSpacing:0.8}]}>ANIMAL CARE & FARM SUPPLIES</Text></View>
         </Pressable>
-        {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
+        {wideScreen ? <View style={s.nav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
           <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)} style={[s.navLink, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navSelected]}><Text style={[s.navText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " (" + cartCount + ")" : ""}</Text></Pressable>
         )}</View> : null}
         <Pressable style={[s.bagButton, isPhone && s.phoneBagButton]} onPress={() => navigate("Cart")}><Text style={[s.bagText, isPhone && s.phoneBagText]}>Bag · {cartCount}</Text></Pressable>
       </View>
-      {!desktop ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.mobileNavScroll} contentContainerStyle={s.mobileNav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
+      {!wideScreen ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.mobileNavScroll} contentContainerStyle={s.mobileNav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
         <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)} style={s.mobileNavItem}><Text style={[s.mobileNavText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " · "+cartCount : ""}</Text></Pressable>
       )}</ScrollView> : null}
 
@@ -775,14 +776,14 @@ const s = StyleSheet.create({
   mobileNavItem:{paddingHorizontal:13,paddingVertical:10,borderRadius:18,backgroundColor:"#142238",minHeight:38,justifyContent:"center"},
   mobileNavText:{fontSize:11,color:"#D6DCE5",fontWeight:"800"},
   phoneContent:{paddingHorizontal:13,paddingTop:14,paddingBottom:34},
-  phoneHero:{padding:15,borderRadius:15,minHeight:0,gap:12,width:"100%",alignSelf:"stretch"},
-  phoneHeroCopy:{width:"100%",minWidth:0,flex:0,paddingVertical:0},
-  phoneHeroTitle:{fontSize:27,lineHeight:33,letterSpacing:-.55,marginTop:9,maxWidth:"100%",width:"100%"},
-  phoneHeroDescription:{fontSize:12,lineHeight:20,marginTop:9,maxWidth:"100%",width:"100%"},
-  phoneHeroButton:{alignSelf:"stretch",alignItems:"center",marginTop:17,paddingVertical:14,borderRadius:12},
-  phoneDoctorButton:{alignSelf:"stretch",alignItems:"center",marginTop:9,paddingVertical:13,paddingHorizontal:10},
-  phoneCategoryLinks:{marginTop:15,gap:7,flexDirection:"row",flexWrap:"wrap"},
-  phoneHeroVisual:{minHeight:190,height:190,width:"100%",flex:0,borderRadius:12,alignSelf:"stretch"},
+  phoneHero:{padding:10,borderRadius:13,minHeight:0,gap:9,width:"100%",alignSelf:"stretch",flexDirection:"row",alignItems:"stretch"},
+  phoneHeroCopy:{width:"54%",minWidth:0,flex:1,paddingVertical:0,justifyContent:"center"},
+  phoneHeroTitle:{fontSize:width < 430 ? 17 : 21,lineHeight:width < 430 ? 21 : 26,letterSpacing:-.35,marginTop:7,maxWidth:"100%",width:"100%"},
+  phoneHeroDescription:{fontSize:width < 430 ? 8 : 10,lineHeight:width < 430 ? 12 : 15,marginTop:7,maxWidth:"100%",width:"100%"},
+  phoneHeroButton:{alignSelf:"stretch",alignItems:"center",marginTop:9,paddingHorizontal:5,paddingVertical:9,borderRadius:8},
+  phoneDoctorButton:{alignSelf:"stretch",alignItems:"center",marginTop:6,paddingVertical:8,paddingHorizontal:4,borderRadius:8},
+  phoneCategoryLinks:{marginTop:8,gap:4,flexDirection:"row",flexWrap:"wrap"},
+  phoneHeroVisual:{minHeight:0,height:"auto",width:"43%",flex:1,borderRadius:10,alignSelf:"stretch"},
   phoneSectionTitle:{fontSize:20,lineHeight:26},
   phoneSectionHeader:{marginTop:27,marginBottom:12,alignItems:"flex-start"},
   phonePlannerPanel:{padding:15,borderRadius:15,marginTop:18},
