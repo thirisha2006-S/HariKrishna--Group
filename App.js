@@ -89,6 +89,7 @@ export default function App() {
   const [catalogMode, setCatalogMode] = useState("sample");
   const [finderAnimal, setFinderAnimal] = useState("Poultry");
   const [finderNeed, setFinderNeed] = useState("All essentials");
+  const [finderQuery, setFinderQuery] = useState("");
   const [sendingOrder, setSendingOrder] = useState(false);
   const motion = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -123,9 +124,11 @@ export default function App() {
   const selectedNeed = CARE_NEEDS.find(n => n.id === finderNeed) || CARE_NEEDS[0];
   const finderProducts = catalog.filter(p => {
     const animalMatch = p.category === finderAnimal || p.category === "Veterinary Supplies";
-    const searchable = (p.name + " " + p.type + " " + p.description).toLowerCase();
+    const searchable = (p.name + " " + p.type + " " + p.description + " " + p.category).toLowerCase();
     const needMatch = !selectedNeed.terms.length || selectedNeed.terms.some(term => searchable.includes(term));
-    return animalMatch && needMatch;
+    const queryTerms = finderQuery.trim().toLowerCase().split(/\\s+/).filter(Boolean);
+    const queryMatch = !queryTerms.length || queryTerms.some(term => searchable.includes(term));
+    return animalMatch && needMatch && queryMatch;
   }).slice(0, 4);
   const cartItems = catalog.filter(p => (cart[p.id] || 0) > 0);
   const cartCount = cartItems.reduce((n, p) => n + cart[p.id], 0);
@@ -227,6 +230,8 @@ export default function App() {
             <View style={s.finderNeeds}>
               {CARE_NEEDS.map(need => <Pressable key={need.id} onPress={() => setFinderNeed(need.id)} style={[s.finderNeed, finderNeed === need.id && s.finderNeedActive]}><Text style={[s.finderNeedText, finderNeed === need.id && s.finderNeedTextActive]}>{need.icon}  {need.id}</Text></Pressable>)}
             </View>
+            <Text style={s.finderLabel}>3. ANYTHING SPECIFIC? (OPTIONAL)</Text>
+            <View style={s.finderSearch}><Text style={s.searchGlyph}>⌕</Text><TextInput value={finderQuery} onChangeText={setFinderQuery} placeholder="Try chick feed, waterer, grooming..." placeholderTextColor="#948B7B" style={s.finderSearchInput}/><Pressable onPress={() => setFinderQuery("")}><Text style={s.finderClear}>Clear</Text></Pressable></View>
             <View style={s.finderResultHeader}><View><Text style={s.finderLabel}>YOUR MATCHED PRODUCTS</Text><Text style={s.finderResultCount}>{finderProducts.length} suggestions to explore</Text></View><Pressable onPress={() => { setCategory(finderAnimal); setSearch(""); }}><Text style={s.link}>View all →</Text></Pressable></View>
             {finderProducts.length ? <View style={s.finderResults}>{finderProducts.map(item => <View key={item.id} style={s.finderResultCard}>
               <Pressable onPress={() => setProduct(item)} style={s.finderProductTap}>
@@ -313,7 +318,7 @@ const s = StyleSheet.create({
   finderPanel:{backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#D9C69F",borderRadius:23,padding:22,marginTop:30,shadowColor:"#152744",shadowOpacity:.07,shadowRadius:18,shadowOffset:{width:0,height:8},elevation:2},
   finderIntro:{backgroundColor:"#152744",borderWidth:1,borderColor:"#B99653",borderRadius:17,padding:22,marginBottom:20},finderEyebrow:{fontSize:9,letterSpacing:1.7,fontWeight:"900",color:"#E3C77F"},finderTitle:{fontSize:25,lineHeight:31,fontWeight:"900",color:"#FFFDF7",marginTop:10,maxWidth:540},finderDescription:{fontSize:12,lineHeight:20,color:"#E1E6ED",marginTop:8,maxWidth:560},
   finderLabel:{fontSize:9,letterSpacing:1.3,fontWeight:"900",color:"#8A6A2E",marginTop:16,marginBottom:11},finderChoices:{flexDirection:"row",flexWrap:"wrap",gap:10},finderChoice:{flexDirection:"row",alignItems:"center",gap:10,flexGrow:1,flexBasis:210,borderWidth:1,borderColor:"#E2D6BE",borderRadius:13,padding:12,backgroundColor:"#FAF7F0"},finderChoiceActive:{backgroundColor:"#152744",borderColor:"#152744"},finderChoiceIcon:{fontSize:23},finderChoiceCopy:{flex:1},finderChoiceName:{fontSize:12,fontWeight:"900",color:"#1B2D49"},finderChoiceNameActive:{color:"#FFFDF7"},finderChoiceDetail:{fontSize:9,color:"#827B6D",marginTop:3},finderChoiceDetailActive:{color:"#E1E6ED"},finderTick:{color:"#E3C77F",fontWeight:"900"},
-  finderNeeds:{flexDirection:"row",flexWrap:"wrap",gap:8},finderNeed:{borderWidth:1,borderColor:"#E2D6BE",borderRadius:20,paddingHorizontal:14,paddingVertical:10,backgroundColor:"#FFFEFA"},finderNeedActive:{backgroundColor:"#F1E4C7",borderColor:"#9A7738"},finderNeedText:{fontSize:10,color:"#625D53",fontWeight:"800"},finderNeedTextActive:{color:"#152744"},
+  finderNeeds:{flexDirection:"row",flexWrap:"wrap",gap:8},finderSearch:{height:46,flexDirection:"row",alignItems:"center",gap:8,paddingHorizontal:12,borderWidth:1,borderColor:"#E2D6BE",borderRadius:11,backgroundColor:"#FAF7F0"},finderSearchInput:{flex:1,fontSize:11,color:"#152744"},finderClear:{fontSize:10,fontWeight:"900",color:"#8A6A2E"},finderNeed:{borderWidth:1,borderColor:"#E2D6BE",borderRadius:20,paddingHorizontal:14,paddingVertical:10,backgroundColor:"#FFFEFA"},finderNeedActive:{backgroundColor:"#F1E4C7",borderColor:"#9A7738"},finderNeedText:{fontSize:10,color:"#625D53",fontWeight:"800"},finderNeedTextActive:{color:"#152744"},
   finderResultHeader:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:17,marginBottom:11},finderResultCount:{fontSize:11,color:"#827B6D",marginTop:3},finderResults:{gap:9},finderResultCard:{flexDirection:"row",alignItems:"center",gap:11,padding:10,borderWidth:1,borderColor:"#E9E0D0",borderRadius:13,backgroundColor:"#FAF7F0"},finderProductTap:{flex:1,flexDirection:"row",alignItems:"center",gap:11},finderProductImage:{width:64,height:64,borderRadius:9,backgroundColor:"#E9E2D5"},finderProductCopy:{flex:1},finderProductType:{fontSize:8,color:"#8A6A2E",fontWeight:"900",textTransform:"uppercase"},finderProductName:{fontSize:11,color:"#1B2D49",fontWeight:"900",marginTop:4},finderProductPrice:{fontSize:9,color:"#827B6D",marginTop:4},finderAdd:{width:35,height:35,borderRadius:19,backgroundColor:"#D8B56A",alignItems:"center",justifyContent:"center"},finderAddText:{fontSize:19,fontWeight:"900",color:"#152744"},finderEmpty:{fontSize:11,color:"#716B60",backgroundColor:"#F5F1E8",padding:15,borderRadius:11},finderDisclaimer:{fontSize:9,lineHeight:15,color:"#827B6D",marginTop:13},
   footer:{backgroundColor:"#102544",borderRadius:18,marginTop:42,padding:23,gap:11},footerBrand:{fontSize:16,fontWeight:"900",color:"#FFFDF7"},footerTagline:{fontSize:10,color:"#E1D1AB"}
 });;
