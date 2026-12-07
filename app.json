@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Hare Krishna Group",
-    "slug": "hare-krishna-group",
+    "name": "Harikrishna Group",
+    "slug": "harikrishna-group",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -14,10 +14,10 @@
     },
     "web": {
       "bundler": "metro",
-      "name": "Hare Krishna Group",
-      "shortName": "HK Group",
-      "themeColor": "#173d32",
-      "backgroundColor": "#fbfaf7"
+      "name": "Harikrishna Group",
+      "shortName": "Harikrishna",
+      "themeColor": "#143D35",
+      "backgroundColor": "#F6F4EE"
     }
   }
 }
