@@ -55,7 +55,7 @@ const PRODUCTS = [
   { id:"v04", name:"Livestock Oral Drench Gun 50 ml", category:"Veterinary Supplies", type:"Dosing Equipment", price:439, unit:"50 ml example model", tag:"Dosing equipment", image:"https://ozfarmer.com/cdn/shop/files/2ef333c5-d66a-4907-b67e-db0434a6ee3a.jpg?v=1737414078", imageSource:"https://ozfarmer.com/products/fusion-drench-gun-50ml", description:"A reusable oral drench gun is a dosing tool for administering suitable oral liquids to livestock under the direction of a veterinarian or product label. The pictured reference is a 50 ml model with a transparent reservoir and adjustable dose selector. Confirm dose range, nozzle type, replacement seals, cleaning method and compatibility before purchase." },
   { id:"v05", name:"Cattle Ear Tag Applicator Kit", category:"Veterinary Supplies", type:"Animal Identification", price:714, unit:"Applicator and tag count to confirm", tag:"Animal identification", image:"https://m.media-amazon.com/images/I/71KATOPe15L._SL1500_.jpg", imageSource:"https://bigamart.com/product/speedwox-livestock-ear-tag-applicator-with-1-100-number-plastic-cow-cattle-ear-tag-and-2-replaceable-ear-tag-needle-pins/", description:"An ear-tag applicator is used to attach identification tags to livestock as part of herd record keeping. This reference kit shows a hand plier, numbered tags and replaceable pins. Confirm tag material, tag numbering, applicator compatibility, replacement pin availability and local animal-identification requirements." },
   { id:"v06", name:"Veterinary Gauze Bandage Roll", category:"Veterinary Supplies", type:"Wound Dressing", price:260, unit:"10 cm × 4 m example roll", tag:"Wound dressing", image:"https://agroarko.pl/hpeciai/240d18df59d7743275b20c90f67f2bed/pol_pl_Bandaz-Mullino-10-cm-x-4-m-20-szt-Kerbl-4516_1.webp", imageSource:"https://agroarko.pl/product-pol-4516-Bandaz-Mullino-10-cm-x-4-m-20-szt-Kerbl-4516.html", description:"A gauze bandage roll is a wound-dressing consumable used as part of a veterinary-directed dressing plan. The pictured reference is listed as 10 cm wide and 4 m long. Confirm sterile or non-sterile status, material, pack quantity and intended use; dressings should be applied with appropriate veterinary guidance." },
-  { id:"v07", name:"Veterinary First Aid Kit", category:"Veterinary Supplies", type:"First Aid & Field Kit", price:1050, unit:"Kit contents to be confirmed", tag:"First-aid essentials", image:"https://rx-equine.com/cdn/shop/products/RX_LargeKit_Contents.png?v=1709233862&width=1445", imageSource:"https://rx-equine.com/products/professional-first-aid-kit", description:"A veterinary first-aid kit can organise non-prescription field essentials such as gauze, bandages, gloves, scissors, thermometer and basic examination accessories. The pictured kit is an example of a professional equine kit, not a confirmed Harikrishna Group bundle. Publish an exact contents checklist and expiry/storage details before sale. Medicines should be handled separately under veterinary direction." },
+  { id:"v07", name:"Veterinary First Aid Kit", category:"Veterinary Supplies", type:"First Aid & Field Kit", price:1050, unit:"Kit contents to be confirmed", tag:"First-aid essentials", image:"https://rx-equine.com/cdn/shop/products/RX_LargeKit_Contents.png?v=1709233862&width=1445", imageSource:"https://rx-equine.com/products/professional-first-aid-kit", description:"A veterinary first-aid kit can organise non-prescription field essentials such as gauze, bandages, gloves, scissors, thermometer and basic examination accessories. The pictured kit is an example of a professional equine kit, not a confirmed PALAMANER PALAMANER HARIKRISHNA GROUP bundle. Publish an exact contents checklist and expiry/storage details before sale. Medicines should be handled separately under veterinary direction." },
   { id:"v08", name:"Veterinary Examination Gloves", category:"Veterinary Supplies", type:"Protective Equipment", price:250, unit:"Pack size and material to confirm", tag:"Protective equipment", image:"https://goodharborpet.com/cdn/shop/files/4_e5cf2dcc-8672-44e1-956e-0d2dcf32f040.jpg?v=1708724253", imageSource:"https://goodharborpet.com/products/birthing-essentials-kit-for-newborn-puppy-kitten-pets", description:"Disposable examination gloves help reduce direct contact during routine animal handling and basic care. The reference image shows nitrile gloves as part of a birthing essentials kit. Confirm glove material, size, powder-free status, sterile or non-sterile status, quantity per pack and intended use before listing." },
   { id:"v09", name:"Veterinary Animal Care Kit", category:"Veterinary Supplies", type:"Clinical Starter Kit", price:3500, unit:"Contents and sizes to confirm", tag:"Field-care kit", image:"https://www.gesagriquip.com/uploads/9/2/5/1/92516372/sh17-670-vet_orig.jpg", imageSource:"https://www.gesagriquip.com/vetset.html", description:"A veterinary field kit can combine practical farm-care items such as disposable gloves, identification accessories, syringes and hygiene products in one organised case. The pictured VetSet is a supplier reference kit. Confirm the exact contents, product brands, expiry dates, replacement parts and whether the kit is intended for trained animal-health workers." },
   { id:"v10", name:"Stainless Steel Veterinary Irrigator Can", category:"Veterinary Supplies", type:"Clinical Equipment", price:1500, unit:"2 litre example model", tag:"Clinical equipment", image:"https://www.vet-shop.ro/upload/galerie_foto_produs/trusa-medicala-de-prim_ajutor-vet-34149_2.jpg", imageSource:"https://chamundaenterprise.org/product/irrigator-can-ss-2-ltr/", description:"An irrigator can is a reusable clinical container used for controlled irrigation in veterinary settings by trained personnel. A supplier lists a 2 litre stainless-steel example. Confirm the exact nozzle, capacity, steel grade, sterilisation method and intended clinical use with the supplier before purchase." },
@@ -190,7 +190,7 @@ export default function App() {
       <View style={s.productBody}>
         <Text style={s.kicker}>{item.category.toUpperCase()} · {item.type.toUpperCase()}</Text>
         <Pressable onPress={() => setProduct(item)}><Text style={s.productName}>{item.name}</Text></Pressable>
-        <Text style={s.rating}>Online market benchmark · indicative, not a confirmed HK Group selling price</Text>
+        <Text style={s.rating}>Online market benchmark · indicative, not a confirmed PALAMANER HARIKRISHNA GROUP selling price</Text>
         <View style={s.priceRow}>
           <View><Text style={s.price}>{money(item.price)}</Text><Text style={s.unit}>{item.unit}</Text><Text style={s.finePrint}>Online reference · may vary</Text></View>
           <Pressable onPress={() => add(item.id)} style={s.addButton}><Text style={s.addText}>＋ Add</Text></Pressable>
@@ -202,11 +202,11 @@ export default function App() {
   return (
     <SafeAreaView style={s.safe}>
       <StatusBar barStyle="light-content" backgroundColor="#102A56" />
-      <View style={s.announcement}><Text style={s.announcementText}>THE FARM & ANIMAL CARE COLLECTION  ·  CURATED BY HARIKRISHNA GROUP</Text></View>
+      <View style={s.announcement}><Text style={s.announcementText}>THE FARM & ANIMAL CARE COLLECTION  ·  CURATED BY PALAMANER PALAMANER HARIKRISHNA GROUP</Text></View>
       <View style={s.header}>
         <Pressable style={s.brand} onPress={() => navigate("Shop")}>
           <Image source={{ uri: "https://raw.githubusercontent.com/thirisha2006-S/HariKrishna--Group/main/assets/hk-group-logo.svg" }} style={{ width: 50, height: 50, borderRadius: 13 }} resizeMode="contain" />
-          <View><Text style={s.brandName}>Harikrishna Group</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View>
+          <View><Text style={s.brandName}>PALAMANER PALAMANER HARIKRISHNA GROUP</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View>
         </Pressable>
         {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
           <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)} style={[s.navLink, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navSelected]}><Text style={[s.navText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " (" + cartCount + ")" : ""}</Text></Pressable>
@@ -300,7 +300,7 @@ export default function App() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryRail}>{CATEGORIES.slice(1).map(c =>
             <Pressable key={c.id} onPress={() => { setCategory(c.id); setSearch(""); }} style={s.categoryCard}><Text style={s.categoryIcon}>{c.icon}</Text><Text style={s.categoryName}>{c.id}</Text><Text style={s.categoryNote}>{c.note}</Text><Text style={s.categoryArrow}>↗</Text></Pressable>
           )}</ScrollView>
-          <View style={s.sectionHeader}><View><Text style={s.kicker}>YOUR NEXT FARM ESSENTIALS</Text><Text style={s.sectionTitle}>Popular on Harikrishna</Text></View><Text style={s.countText}>{products.length} items{catalogMode === "live" ? " · Live catalogue" : catalogMode === "offline" ? " · Preview catalogue" : " · Preview catalogue"}</Text></View>
+          <View style={s.sectionHeader}><View><Text style={s.kicker}>YOUR NEXT FARM ESSENTIALS</Text><Text style={s.sectionTitle}>Popular on PALAMANER HARIKRISHNA GROUP</Text></View><Text style={s.countText}>{products.length} items{catalogMode === "live" ? " · Live catalogue" : catalogMode === "offline" ? " · Preview catalogue" : " · Preview catalogue"}</Text></View>
           <View style={s.searchBox}><Text style={s.searchGlyph}>⌕</Text><TextInput value={search} onChangeText={setSearch} placeholder="Search feed, supplements, equipment..." placeholderTextColor="#71809A" style={s.searchInput} /></View>
           <View style={s.filters}>{CATEGORIES.map(c => <Pressable key={c.id} onPress={() => setCategory(c.id)} style={[s.filter, category === c.id && s.filterActive]}><Text style={[s.filterText, category === c.id && s.filterTextActive]}>{c.id}</Text></Pressable>)}</View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.products}>{products.map(p => <ProductCard key={p.id} item={p} />)}</ScrollView>
@@ -351,7 +351,7 @@ export default function App() {
                 <Text style={{fontSize:8,color:"#AAB4C2",marginTop:4}}>{t.label}</Text>
               </View>)}
             </View>
-            <Text style={{fontSize:9,lineHeight:15,color:"#AAB4C2",marginTop:11}}>{bulkPricedLines === bulkSelected.length && bulkSelected.length > 0 ? "Estimate uses the catalogue's indicative online reference prices multiplied by your selected quantities. No bulk discount is applied." : "Some selected products do not have a usable reference price, so the estimate may be incomplete."} Final wholesale prices, minimum order quantities, taxes, freight and availability must be confirmed by Harikrishna Group.</Text>
+            <Text style={{fontSize:9,lineHeight:15,color:"#AAB4C2",marginTop:11}}>{bulkPricedLines === bulkSelected.length && bulkSelected.length > 0 ? "Estimate uses the catalogue's indicative online reference prices multiplied by your selected quantities. No bulk discount is applied." : "Some selected products do not have a usable reference price, so the estimate may be incomplete."} Final wholesale prices, minimum order quantities, taxes, freight and availability must be confirmed by PALAMANER PALAMANER HARIKRISHNA GROUP.</Text>
           </View>
           <View style={s.filters}>{CATEGORIES.map(cat=><Pressable key={cat.id} onPress={()=>setBulkCategory(cat.id)} style={[s.filter,bulkCategory===cat.id&&s.filterActive]}><Text style={[s.filterText,bulkCategory===cat.id&&s.filterTextActive]}>{cat.id}</Text></Pressable>)}</View>
           <View style={{gap:10}}>
@@ -379,7 +379,7 @@ export default function App() {
 
         {page === "Business Hub" && !product ? <>
           <View style={{backgroundColor:"#102544",borderRadius:24,padding:desktop?34:22,borderWidth:1,borderColor:"#D8B56A",marginBottom:22,overflow:"hidden"}}>
-            <Text style={{fontSize:9,letterSpacing:2,fontWeight:"900",color:"#E3C77F"}}>HARIKRISHNA GROUP · TRADE CENTRE</Text>
+            <Text style={{fontSize:9,letterSpacing:2,fontWeight:"900",color:"#E3C77F"}}>PALAMANER PALAMANER HARIKRISHNA GROUP · TRADE CENTRE</Text>
             <Text style={{fontSize:desktop?36:29,lineHeight:desktop?43:36,fontWeight:"900",color:"#FFFDF7",marginTop:11}}>A better way to buy in bulk.</Text>
             <Text style={{fontSize:12,lineHeight:21,color:"#E1E6ED",marginTop:10,maxWidth:690}}>Post a buying requirement, invite supplier quotations and compare real offers before you commit. This frontend preview keeps all activity local until supplier and account services are connected.</Text>
             <View style={{flexDirection:"row",flexWrap:"wrap",gap:9,marginTop:20}}>
@@ -479,7 +479,7 @@ export default function App() {
 
         {page === "Doctor Chat" && !product ? <>
           <View style={{backgroundColor:"#102544",borderRadius:23,padding:desktop?32:22,borderWidth:1,borderColor:"#D8B56A",marginBottom:20}}>
-            <Text style={{fontSize:9,letterSpacing:2,fontWeight:"900",color:"#E3C77F"}}>HARIKRISHNA GROUP · VETERINARY CARE</Text>
+            <Text style={{fontSize:9,letterSpacing:2,fontWeight:"900",color:"#E3C77F"}}>PALAMANER PALAMANER HARIKRISHNA GROUP · VETERINARY CARE</Text>
             <Text style={{fontSize:desktop?34:28,lineHeight:desktop?41:35,fontWeight:"900",color:"#FFFDF7",marginTop:10}}>Doctor Chat</Text>
             <Text style={{fontSize:12,lineHeight:21,color:"#E1E6ED",marginTop:9,maxWidth:690}}>Prepare a consultation request for your animal and keep your questions organised. A registered veterinarian must review and respond before this becomes a real doctor chat service.</Text>
             <View style={{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:17}}>
@@ -560,15 +560,15 @@ export default function App() {
         </> : null}
 
         {page === "Contact" && !product ? <>
-          <Text style={s.kicker}>WE'RE HERE TO HELP</Text><Text style={s.pageTitle}>Contact Harikrishna Group</Text><Text style={s.pageIntro}>For product questions, availability and bulk enquiries, reach out to the business team.</Text>
+          <Text style={s.kicker}>WE'RE HERE TO HELP</Text><Text style={s.pageTitle}>Contact PALAMANER PALAMANER HARIKRISHNA GROUP</Text><Text style={s.pageIntro}>For product questions, availability and bulk enquiries, reach out to the business team.</Text>
           <View style={s.contactCard}><Text style={s.contactIcon}>✉</Text><Text style={s.contactTitle}>Product enquiries</Text><Text style={s.bannerText}>Ask about product specifications, pack sizes, availability and bulk requirements.</Text><Text style={s.contactPlaceholder}>Business email and phone number to be added by the owner.</Text></View>
-          <View style={s.contactCard}><Text style={s.contactIcon}>⌂</Text><Text style={s.contactTitle}>Business details</Text><Text style={s.bannerText}>Harikrishna Group · Animal Care & Farm Supplies</Text><Text style={s.contactPlaceholder}>Principal business location: Palamaner, Chittoor, Andhra Pradesh – 517408.</Text><Text style={s.contactPlaceholder}>Trade name: PALAMANER HARIKRISHNA GROUP.</Text></View>
+          <View style={s.contactCard}><Text style={s.contactIcon}>⌂</Text><Text style={s.contactTitle}>Business details</Text><Text style={s.bannerText}>PALAMANER PALAMANER HARIKRISHNA GROUP · Animal Care & Farm Supplies</Text><Text style={s.contactPlaceholder}>Principal business location: Palamaner, Chittoor, Andhra Pradesh – 517408.</Text><Text style={s.contactPlaceholder}>Trade name: PALAMANER PALAMANER PALAMANER HARIKRISHNA GROUP.</Text></View>
           <View style={s.infoBanner}><Text style={s.bannerTitle}>Important</Text><Text style={s.bannerText}>This store helps customers discover products. It does not provide veterinary diagnosis or replace professional advice.</Text></View>
         </> : null}
 
-        {product ? <View style={[s.detail, desktop && s.detailDesktop]}><Image source={{ uri: product.image }} style={s.detailImage} resizeMode="cover" /><View style={s.detailInfo}><Pressable onPress={() => setProduct(null)}><Text style={s.link}>← Back to products</Text></Pressable><Text style={[s.kicker,{marginTop:24}]}>{product.category.toUpperCase()} · {product.type.toUpperCase()}</Text><Text style={s.detailTitle}>{product.name}</Text><Text style={s.rating}>Illustrative catalogue item</Text><Text style={s.detailPrice}>{money(product.price)}</Text><Text style={s.unit}>{product.unit}</Text><Text style={s.finePrint}>Indicative online benchmark · not the confirmed Hare Krishna Group price</Text><Text style={s.detailDescription}>{product.description}</Text><Pressable style={s.primaryFull} onPress={() => { add(product.id); setProduct(null); navigate("Cart"); }}><Text style={s.primaryButtonText}>Add to bag →</Text></Pressable><Text style={s.finePrint}>Reference product photo and information: {product.imageSource}. This is not confirmation of stock or brand affiliation. Obtain supplier permission and replace with owner-approved product photos before commercial launch.</Text></View></View> : null}
+        {product ? <View style={[s.detail, desktop && s.detailDesktop]}><Image source={{ uri: product.image }} style={s.detailImage} resizeMode="cover" /><View style={s.detailInfo}><Pressable onPress={() => setProduct(null)}><Text style={s.link}>← Back to products</Text></Pressable><Text style={[s.kicker,{marginTop:24}]}>{product.category.toUpperCase()} · {product.type.toUpperCase()}</Text><Text style={s.detailTitle}>{product.name}</Text><Text style={s.rating}>Illustrative catalogue item</Text><Text style={s.detailPrice}>{money(product.price)}</Text><Text style={s.unit}>{product.unit}</Text><Text style={s.finePrint}>Indicative online benchmark · not the confirmed PALAMANER PALAMANER PALAMANER HARIKRISHNA GROUP price</Text><Text style={s.detailDescription}>{product.description}</Text><Pressable style={s.primaryFull} onPress={() => { add(product.id); setProduct(null); navigate("Cart"); }}><Text style={s.primaryButtonText}>Add to bag →</Text></Pressable><Text style={s.finePrint}>Reference product photo and information: {product.imageSource}. This is not confirmation of stock or brand affiliation. Obtain supplier permission and replace with owner-approved product photos before commercial launch.</Text></View></View> : null}
 
-        <View style={s.footer}><View><Text style={s.footerBrand}>Harikrishna Group</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View><Text style={s.footerTagline}>Care for every creature. Support for every caretaker.</Text><Text style={s.finePrint}>© {new Date().getFullYear()} Harikrishna Group · Storefront preview</Text></View>
+        <View style={s.footer}><View><Text style={s.footerBrand}>PALAMANER PALAMANER HARIKRISHNA GROUP</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View><Text style={s.footerTagline}>Care for every creature. Support for every caretaker.</Text><Text style={s.finePrint}>© {new Date().getFullYear()} PALAMANER PALAMANER HARIKRISHNA GROUP · Storefront preview</Text></View>
       </ScrollView>
       {showBrandIntro ? (
         <Animated.View style={[s.brandIntro, { opacity: introOpacity }]}>
@@ -580,7 +580,7 @@ export default function App() {
                 <Text style={s.introFeather}>🪶</Text>
                 <Text style={s.introMonogram}>HK</Text>
                 <View style={s.introGoldLine} />
-                <Text style={s.introEmblemCaption}>HARE KRISHNA</Text>
+                <Text style={s.introEmblemCaption}>PALAMANER</Text>
                 <Text style={s.introEmblemGroup}>GROUP</Text>
               </View>
             </View>
@@ -593,7 +593,7 @@ export default function App() {
               <View style={s.introImageCard}><Image source={{uri:"https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=500&q=85"}} style={s.introGalleryImage}/><Text style={s.introImageLabel}>PET CARE</Text></View>
             </View>
             <View style={s.introLoadingTrack}><Animated.View style={[s.introLoadingBar,{transform:[{scaleX:introReveal}]}]}/></View>
-            <Text style={s.introLoadingText}>WELCOME TO HARIKRISHNA GROUP</Text>
+            <Text style={s.introLoadingText}>WELCOME TO PALAMANER PALAMANER HARIKRISHNA GROUP</Text>
           </Animated.View>
           <Text style={s.introFooter}>ANIMAL CARE  ·  FARM SUPPLIES  ·  WHOLESALE</Text>
         </Animated.View>
