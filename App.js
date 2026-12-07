@@ -77,6 +77,7 @@ const API_BASE = (process.env.EXPO_PUBLIC_API_URL || "").replace(/\/$/, "");
 export default function App() {
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
+  const phone = width < 540;
   const [page, setPage] = useState("Shop");
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
@@ -182,7 +183,7 @@ export default function App() {
   const navigate = p => { setPage(p); setProduct(null); };
 
   const ProductCard = ({ item }) => (
-    <View style={[s.productCard, { width: desktop ? 268 : width < 540 ? 218 : 238 }]}>
+    <View style={[s.productCard, { width: desktop ? 268 : phone ? Math.min(width * 0.78, 310) : 238 }]}>
       <Pressable onPress={() => setProduct(item)} style={s.productPhoto}>
         <Image source={{ uri: item.image }} style={s.image} resizeMode="cover" />
         <Text style={s.tag}>{item.tag}</Text>
@@ -203,21 +204,21 @@ export default function App() {
     <SafeAreaView style={s.safe}>
       <StatusBar barStyle="light-content" backgroundColor="#102A56" />
       <View style={s.announcement}><Text style={s.announcementText}>THE FARM & ANIMAL CARE COLLECTION  ·  CURATED BY PALAMANER HARIKRISHNA GROUP</Text></View>
-      <View style={s.header}>
+      <View style={[s.header, phone && s.phoneHeader]}>
         <Pressable style={s.brand} onPress={() => navigate("Shop")}>
-          <Image source={{ uri: "https://raw.githubusercontent.com/thirisha2006-S/HariKrishna--Group/main/assets/hk-group-logo.svg?v=palamaner" }} style={{ width: 50, height: 50, borderRadius: 13 }} resizeMode="contain" />
-          <View><Text style={s.brandName}>PALAMANER HARIKRISHNA GROUP</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View>
+          <Image source={{ uri: "https://raw.githubusercontent.com/thirisha2006-S/HariKrishna--Group/main/assets/hk-group-logo.svg?v=palamaner" }} style={phone ? { width: 40, height: 40, borderRadius: 10 } : { width: 50, height: 50, borderRadius: 13 }} resizeMode="contain" />
+          <View style={{flex:1,minWidth:0}}><Text numberOfLines={1} adjustsFontSizeToFit style={[s.brandName, phone && {fontSize:11,letterSpacing:0.1} ]}>PALAMANER HARIKRISHNA GROUP</Text><Text numberOfLines={1} style={[s.brandCaption, phone && {fontSize:7,letterSpacing:0.8}]}>ANIMAL CARE & FARM SUPPLIES</Text></View>
         </Pressable>
         {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
           <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)} style={[s.navLink, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navSelected]}><Text style={[s.navText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " (" + cartCount + ")" : ""}</Text></Pressable>
         )}</View> : null}
         <Pressable style={s.bagButton} onPress={() => navigate("Cart")}><Text style={s.bagText}>Bag · {cartCount}</Text></Pressable>
       </View>
-      {!desktop ? <View style={s.mobileNav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
-        <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)}><Text style={[s.mobileNavText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}</Text></Pressable>
-      )}</View> : null}
+      {!desktop ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.mobileNavScroll} contentContainerStyle={s.mobileNav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
+        <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)} style={s.mobileNavItem}><Text style={[s.mobileNavText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " · "+cartCount : ""}</Text></Pressable>
+      )}</ScrollView> : null}
 
-      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[s.content, phone && s.phoneContent]} showsVerticalScrollIndicator={false}>
         {page === "Shop" && !product ? <>
           <View style={[s.hero, desktop && s.heroDesktop]}>
             <Animated.View pointerEvents="none" style={[s.orb, s.orbOne, { transform:[{ translateY: motion.interpolate({ inputRange:[0,1], outputRange:[0,-28] }) }, { scale: motion.interpolate({ inputRange:[0,1], outputRange:[1,1.12] }) }] }]} />
@@ -759,4 +760,40 @@ const s = StyleSheet.create({
   footer:{backgroundColor:"#050B14",borderRadius:14,marginTop:42,padding:23,gap:11,borderWidth:1,borderColor:"#26364D"},
   footerBrand:{fontSize:16,fontWeight:"900",color:"#FFFDF7"},
   footerTagline:{fontSize:10,color:"#D6C59F"},
-});;
+
+  /* Phone-first layout refinements */
+  phoneHeader:{minHeight:66,paddingHorizontal:12,paddingVertical:9,gap:7},
+  mobileNavScroll:{flexGrow:0,backgroundColor:"#0C1728",borderBottomWidth:1,borderColor:"#26364D"},
+  mobileNav:{flexDirection:"row",alignItems:"center",gap:5,paddingHorizontal:10,paddingVertical:8},
+  mobileNavItem:{paddingHorizontal:13,paddingVertical:10,borderRadius:18,backgroundColor:"#142238",minHeight:38,justifyContent:"center"},
+  mobileNavText:{fontSize:11,color:"#D6DCE5",fontWeight:"800"},
+  phoneContent:{paddingHorizontal:13,paddingTop:14,paddingBottom:34},
+  phoneHero:{padding:19,borderRadius:15,minHeight:0,gap:15},
+  phoneHeroTitle:{fontSize:32,lineHeight:38,letterSpacing:-.8},
+  phoneHeroVisual:{minHeight:190,height:190,width:"100%"},
+  phoneSectionTitle:{fontSize:20,lineHeight:26},
+  phoneSectionHeader:{marginTop:27,marginBottom:12,alignItems:"flex-start"},
+  phonePlannerPanel:{padding:15,borderRadius:15,marginTop:18},
+  phonePlannerHeading:{alignItems:"flex-start",gap:10},
+  phonePlannerTitle:{fontSize:20,lineHeight:25},
+  phonePlannerMeta:{flexDirection:"column",gap:8},
+  phonePlannerMetaField:{width:"100%",minWidth:0},
+  phonePlannerSummary:{flexDirection:"column",alignItems:"stretch",padding:13},
+  phonePlannerBuildButton:{alignItems:"center",width:"100%"},
+  phoneProductCard:{width:"100%",maxWidth:420},
+  phoneProductPhoto:{height:190},
+  phoneProductBody:{padding:13},
+  phoneCartItem:{flexWrap:"wrap",alignItems:"flex-start"},
+  phoneCartImage:{width:66,height:66},
+  phoneSummary:{maxWidth:undefined},
+  phoneDetailImage:{height:245,maxWidth:undefined},
+  phonePageTitle:{fontSize:28,lineHeight:34},
+  phoneFormField:{fontSize:14,minHeight:46},
+  phonePrimaryButton:{alignSelf:"stretch",alignItems:"center"},
+  phoneWholesaleHero:{padding:17,borderRadius:16},
+  phoneWholesaleProduct:{alignItems:"flex-start",flexWrap:"wrap"},
+  phoneWholesaleQuantity:{width:"100%",flexDirection:"row",justifyContent:"flex-end",alignItems:"center"},
+  phoneSectionRail:{gap:10},
+  phoneFooter:{padding:17,marginTop:28},
+
+});
