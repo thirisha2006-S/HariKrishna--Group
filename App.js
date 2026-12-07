@@ -221,8 +221,10 @@ export default function App() {
       <ScrollView contentContainerStyle={[s.content, isPhone && s.phoneContent]} showsVerticalScrollIndicator={false}>
         {page === "Shop" && !product ? <>
           <View style={[s.hero, desktop && s.heroDesktop, isPhone && s.phoneHero]}>
-            <Animated.View pointerEvents="none" style={[s.orb, s.orbOne, { transform:[{ translateY: motion.interpolate({ inputRange:[0,1], outputRange:[0,-28] }) }, { scale: motion.interpolate({ inputRange:[0,1], outputRange:[1,1.12] }) }] }]} />
-            <Animated.View pointerEvents="none" style={[s.orb, s.orbTwo, { transform:[{ translateY: motion.interpolate({ inputRange:[0,1], outputRange:[0,34] }) }, { scale: motion.interpolate({ inputRange:[0,1], outputRange:[1,0.9] }) }] }]} />
+            {!isPhone ? <>
+              <Animated.View pointerEvents="none" style={[s.orb, s.orbOne, { transform:[{ translateY: motion.interpolate({ inputRange:[0,1], outputRange:[0,-28] }) }, { scale: motion.interpolate({ inputRange:[0,1], outputRange:[1,1.12] }) }] }]} />
+              <Animated.View pointerEvents="none" style={[s.orb, s.orbTwo, { transform:[{ translateY: motion.interpolate({ inputRange:[0,1], outputRange:[0,34] }) }, { scale: motion.interpolate({ inputRange:[0,1], outputRange:[1,0.9] }) }] }]} />
+            </> : null}
             <View style={[s.heroCopy, isPhone && s.phoneHeroCopy]}>
               <Text style={s.heroKicker}>THE HOME OF FARM & ANIMAL CARE</Text>
               <Text style={[s.heroTitle, isPhone && s.phoneHeroTitle]}>Discover the essentials{"\n"}for every farm.</Text>
@@ -763,7 +765,7 @@ const s = StyleSheet.create({
 
   /* Phone-first layout refinements */
   phoneAnnouncement:{paddingHorizontal:12,paddingVertical:7,minHeight:0},
-  phoneAnnouncementText:{fontSize:8,lineHeight:12,letterSpacing:1.2,textAlign:"center"},
+  phoneAnnouncementText:{fontSize:7,lineHeight:11,letterSpacing:1.05,textAlign:"center"},
   phoneHeader:{minHeight:60,paddingHorizontal:10,paddingVertical:8,gap:8},
   phoneBrand:{flex:1,minWidth:0,gap:8},
   phoneBagButton:{paddingHorizontal:12,paddingVertical:10,borderRadius:12,flexShrink:0},
@@ -773,14 +775,14 @@ const s = StyleSheet.create({
   mobileNavItem:{paddingHorizontal:13,paddingVertical:10,borderRadius:18,backgroundColor:"#142238",minHeight:38,justifyContent:"center"},
   mobileNavText:{fontSize:11,color:"#D6DCE5",fontWeight:"800"},
   phoneContent:{paddingHorizontal:13,paddingTop:14,paddingBottom:34},
-  phoneHero:{padding:17,borderRadius:16,minHeight:0,gap:14,width:"100%"},
+  phoneHero:{padding:15,borderRadius:15,minHeight:0,gap:12,width:"100%",alignSelf:"stretch"},
   phoneHeroCopy:{width:"100%",minWidth:0,flex:0,paddingVertical:0},
-  phoneHeroTitle:{fontSize:30,lineHeight:36,letterSpacing:-.7,marginTop:11,maxWidth:"100%"},
-  phoneHeroDescription:{fontSize:13,lineHeight:22,marginTop:10,maxWidth:"100%"},
+  phoneHeroTitle:{fontSize:27,lineHeight:33,letterSpacing:-.55,marginTop:9,maxWidth:"100%",width:"100%"},
+  phoneHeroDescription:{fontSize:12,lineHeight:20,marginTop:9,maxWidth:"100%",width:"100%"},
   phoneHeroButton:{alignSelf:"stretch",alignItems:"center",marginTop:17,paddingVertical:14,borderRadius:12},
   phoneDoctorButton:{alignSelf:"stretch",alignItems:"center",marginTop:9,paddingVertical:13,paddingHorizontal:10},
   phoneCategoryLinks:{marginTop:15,gap:7,flexDirection:"row",flexWrap:"wrap"},
-  phoneHeroVisual:{minHeight:175,height:175,width:"100%",flex:0,borderRadius:13},
+  phoneHeroVisual:{minHeight:190,height:190,width:"100%",flex:0,borderRadius:12,alignSelf:"stretch"},
   phoneSectionTitle:{fontSize:20,lineHeight:26},
   phoneSectionHeader:{marginTop:27,marginBottom:12,alignItems:"flex-start"},
   phonePlannerPanel:{padding:15,borderRadius:15,marginTop:18},
