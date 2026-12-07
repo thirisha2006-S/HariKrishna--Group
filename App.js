@@ -92,6 +92,10 @@ export default function App() {
   const [purchaseCycle, setPurchaseCycle] = useState("Weekly");
   const [plannerQuantities, setPlannerQuantities] = useState({});
   const [sendingOrder, setSendingOrder] = useState(false);
+  const [bulkCategory, setBulkCategory] = useState("All");
+  const [bulkQuantities, setBulkQuantities] = useState({});
+  const [bulkBuyerType, setBulkBuyerType] = useState("Farm owner");
+  const [orderNotes, setOrderNotes] = useState("");
   const motion = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const animation = Animated.loop(Animated.sequence([
@@ -123,6 +127,10 @@ export default function App() {
     (p.name + " " + p.category + " " + p.type).toLowerCase().includes(search.toLowerCase())
   ), [catalog, category, search]);
   const cartItems = catalog.filter(p => (cart[p.id] || 0) > 0);
+  const bulkProducts = catalog.filter(p => bulkCategory === "All" || p.category === bulkCategory);
+  const bulkSelected = bulkProducts.filter(p => (bulkQuantities[p.id] || 0) > 0);
+  const bulkCount = bulkSelected.reduce((sum, p) => sum + bulkQuantities[p.id], 0);
+  const setBulkQuantity = (id, value) => setBulkQuantities(old => ({ ...old, [id]: Math.max(0, Math.min(9999, value)) }));
   const cartCount = cartItems.reduce((n, p) => n + cart[p.id], 0);
   const plannerProducts = catalog.filter(p => p.category === finderAnimal || p.category === "Veterinary Supplies").slice(0, 8);
   const plannerSelected = plannerProducts.filter(p => (plannerQuantities[p.id] || 0) > 0);
@@ -163,12 +171,12 @@ export default function App() {
           <View style={s.logo}><Text style={s.logoText}>HK</Text></View>
           <View><Text style={s.brandName}>Harikrishna Group</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View>
         </Pressable>
-        {desktop ? <View style={s.nav}>{["Shop", "Categories", "Cart", "Contact"].map(x =>
+        {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Categories", "Cart", "Contact"].map(x =>
           <Pressable key={x} onPress={() => navigate(x)} style={[s.navLink, page === x && s.navSelected]}><Text style={[s.navText, page === x && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " (" + cartCount + ")" : ""}</Text></Pressable>
         )}</View> : null}
         <Pressable style={s.bagButton} onPress={() => navigate("Cart")}><Text style={s.bagText}>Bag · {cartCount}</Text></Pressable>
       </View>
-      {!desktop ? <View style={s.mobileNav}>{["Shop", "Categories", "Cart", "Contact"].map(x =>
+      {!desktop ? <View style={s.mobileNav}>{["Shop", "Wholesale", "Categories", "Cart", "Contact"].map(x =>
         <Pressable key={x} onPress={() => navigate(x)}><Text style={[s.mobileNavText, page === x && s.navTextSelected]}>{x}</Text></Pressable>
       )}</View> : null}
 
@@ -260,6 +268,49 @@ export default function App() {
           <View style={s.infoBanner}><Text style={s.bannerTitle}>Need help choosing?</Text><Text style={s.bannerText}>Contact the team for product availability and bulk enquiries. For animal health concerns, consult a qualified veterinarian.</Text><Pressable onPress={() => navigate("Contact")} style={s.secondaryButton}><Text style={s.secondaryButtonText}>Contact us →</Text></Pressable></View>
         </> : null}
 
+
+        {page === "Wholesale" && !product ? <>
+          <View style={{backgroundColor:"#102544",borderRadius:24,padding:desktop?34:22,borderWidth:1,borderColor:"#D8B56A",marginBottom:22}}>
+            <Text style={{fontSize:9,letterSpacing:2,fontWeight:"900",color:"#E3C77F"}}>HARIKRISHNA WHOLESALE DESK</Text>
+            <Text style={{fontSize:desktop?34:27,lineHeight:desktop?41:34,fontWeight:"900",color:"#FFFDF7",marginTop:10}}>Buy smarter. Source in bulk.</Text>
+            <Text style={{fontSize:12,lineHeight:21,color:"#E1E6ED",marginTop:9,maxWidth:680}}>Build a consolidated farm-supply basket for your farm, shop or distribution business. Share the quantities you need and request a business quotation.</Text>
+            <View style={{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:18}}>
+              {["Bulk basket builder","Multiple product categories","Price by quotation"].map(label=><View key={label} style={{backgroundColor:"#263D5D",padding:10,borderRadius:10}}><Text style={{fontSize:10,color:"#F1D99E",fontWeight:"800"}}>{label}</Text></View>)}
+            </View>
+          </View>
+          <View style={{backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:17,padding:18,marginBottom:18}}>
+            <Text style={s.kicker}>WHO IS BUYING?</Text><Text style={{fontSize:19,fontWeight:"900",color:"#152744",marginTop:6}}>Choose your buyer profile</Text>
+            <View style={{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:13}}>
+              {["Farm owner","Retailer / reseller","Poultry integrator","Institution / distributor"].map(type=><Pressable key={type} onPress={()=>setBulkBuyerType(type)} style={{paddingHorizontal:13,paddingVertical:10,borderRadius:20,borderWidth:1,borderColor:bulkBuyerType===type?"#152744":"#D9C69F",backgroundColor:bulkBuyerType===type?"#152744":"#FAF7F0"}}><Text style={{fontSize:10,fontWeight:"800",color:bulkBuyerType===type?"#F1D99E":"#625D53"}}>{type}</Text></Pressable>)}
+            </View>
+          </View>
+          <View style={{flexDirection:desktop?"row":"column",alignItems:desktop?"center":"flex-start",justifyContent:"space-between",gap:12,marginBottom:14}}>
+            <View><Text style={s.kicker}>WHOLESALE CATALOGUE</Text><Text style={s.sectionTitle}>Build your bulk basket</Text><Text style={{fontSize:10,color:"#827B6D",marginTop:5}}>Select the quantities you want quoted.</Text></View>
+            <View style={{backgroundColor:"#F0E8D8",borderRadius:12,padding:12,borderWidth:1,borderColor:"#D3BD8E"}}><Text style={{fontSize:10,fontWeight:"900",color:"#152744"}}>{bulkSelected.length} products · {bulkCount} units selected</Text></View>
+          </View>
+          <View style={s.filters}>{CATEGORIES.map(cat=><Pressable key={cat.id} onPress={()=>setBulkCategory(cat.id)} style={[s.filter,bulkCategory===cat.id&&s.filterActive]}><Text style={[s.filterText,bulkCategory===cat.id&&s.filterTextActive]}>{cat.id}</Text></Pressable>)}</View>
+          <View style={{gap:10}}>
+            {bulkProducts.map(item=><View key={item.id} style={{flexDirection:"row",alignItems:"center",gap:12,padding:12,backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:14}}>
+              <Image source={{uri:item.image}} style={{width:desktop?82:66,height:desktop?82:66,borderRadius:10,backgroundColor:"#E9E2D5"}} resizeMode="cover"/>
+              <View style={{flex:1,minWidth:0}}><Text style={{fontSize:8,fontWeight:"900",letterSpacing:.7,color:"#8A6A2E"}}>{item.category.toUpperCase()} · {item.type.toUpperCase()}</Text>
+                <Pressable onPress={()=>setProduct(item)}><Text style={{fontSize:11,fontWeight:"900",color:"#1B2D49",marginTop:5}}>{item.name}</Text></Pressable>
+                <Text style={{fontSize:9,color:"#827B6D",marginTop:4}}>{item.unit}</Text><Text style={{fontSize:9,fontWeight:"800",color:"#8A6A2E",marginTop:4}}>Wholesale price: request a quote</Text>
+              </View>
+              <View style={{alignItems:"center",gap:5}}><Text style={{fontSize:8,fontWeight:"900",color:"#827B6D"}}>QTY</Text><View style={{flexDirection:"row",alignItems:"center",gap:6}}>
+                <Pressable onPress={()=>setBulkQuantity(item.id,(bulkQuantities[item.id]||0)-1)} style={{width:27,height:27,borderRadius:14,backgroundColor:"#F1E4C7",alignItems:"center",justifyContent:"center"}}><Text style={{fontSize:16,fontWeight:"900",color:"#152744"}}>−</Text></Pressable>
+                <Text style={{minWidth:22,textAlign:"center",fontSize:11,fontWeight:"900",color:"#152744"}}>{bulkQuantities[item.id]||0}</Text>
+                <Pressable onPress={()=>setBulkQuantity(item.id,(bulkQuantities[item.id]||0)+1)} style={{width:27,height:27,borderRadius:14,backgroundColor:"#F1E4C7",alignItems:"center",justifyContent:"center"}}><Text style={{fontSize:16,fontWeight:"900",color:"#152744"}}>＋</Text></Pressable>
+              </View></View>
+            </View>)}
+          </View>
+          {bulkProducts.length===0?<Text style={s.emptyText}>No products in this category yet.</Text>:null}
+          <View style={{backgroundColor:"#152744",borderRadius:16,padding:17,marginTop:18,borderWidth:1,borderColor:"#D8B56A",flexDirection:desktop?"row":"column",alignItems:desktop?"center":"stretch",gap:13}}>
+            <View style={{flex:1}}><Text style={{fontSize:13,fontWeight:"900",color:"#FFFDF7"}}>Your wholesale enquiry basket</Text><Text style={{fontSize:10,lineHeight:17,color:"#E1D1AB",marginTop:5}}>{bulkSelected.length} product types · {bulkCount} total units · {bulkBuyerType}</Text></View>
+            <Pressable disabled={!bulkSelected.length} onPress={()=>{setCart(old=>{const next={...old};bulkSelected.forEach(item=>{next[item.id]=(next[item.id]||0)+bulkQuantities[item.id];});return next;});setOrderNotes("Wholesale enquiry · Buyer type: "+bulkBuyerType+". Please provide a quotation for the selected quantities.");setBulkQuantities({});navigate("Cart");}} style={{backgroundColor:"#D8B56A",paddingHorizontal:18,paddingVertical:13,borderRadius:10,opacity:bulkSelected.length?1:.45,alignItems:"center"}}><Text style={{fontSize:10,fontWeight:"900",color:"#102544"}}>Continue to enquiry bag →</Text></Pressable>
+          </View>
+          <Text style={s.finePrint}>This is a wholesale enquiry builder, not a live supplier auction. No bulk discount, minimum order quantity, stock availability or delivery promise is assumed. The business confirms final pricing, pack sizes, freight and availability after reviewing your request.</Text>
+        </> : null}
+
         {page === "Categories" && !product ? <>
           <Text style={s.kicker}>SHOP THE RANGE</Text><Text style={s.pageTitle}>Browse categories</Text><Text style={s.pageIntro}>A growing range for farms, livestock and companion animals.</Text>
           <View style={s.categoryGrid}>{CATEGORIES.slice(1).map(c =>
@@ -276,17 +327,18 @@ export default function App() {
                 <Text style={s.fieldLabel}>NAME</Text><TextInput value={name} onChangeText={setName} placeholder="Your name" style={s.field} />
                 <Text style={s.fieldLabel}>MOBILE NUMBER</Text><TextInput value={phone} onChangeText={setPhone} placeholder="10-digit number" keyboardType="phone-pad" maxLength={10} style={s.field} />
                 {API_BASE ? <><Text style={s.fieldLabel}>DELIVERY ADDRESS</Text><TextInput value={address} onChangeText={setAddress} placeholder="Full address with area and pincode" multiline style={[s.field,{minHeight:76,textAlignVertical:"top"}]} /></> : null}
+                <Text style={s.fieldLabel}>ORDER NOTES / WHOLESALE REQUIREMENTS (OPTIONAL)</Text><TextInput value={orderNotes} onChangeText={setOrderNotes} placeholder="Preferred pack sizes, delivery timeline or quotation details" multiline style={[s.field,{minHeight:64,textAlignVertical:"top"}]} />
                 <Pressable style={s.primaryFull} disabled={sendingOrder} onPress={async () => {
                   if (!name.trim() || !/^\d{10}$/.test(phone)) { Alert.alert("Check your details", "Enter your name and a valid 10-digit mobile number."); return; }
                   if (!API_BASE) { Alert.alert("Demo order request", "Configure EXPO_PUBLIC_API_URL to save orders."); return; }
                   if (!address.trim()) { Alert.alert("Delivery address required", "Enter the full delivery address."); return; }
                   try {
                     setSendingOrder(true);
-                    const response = await fetch(API_BASE + "/orders", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({customer_name:name.trim(),phone,address:address.trim(),items:cartItems.map(p=>({product_id:p.id,quantity:cart[p.id]}))}) });
+                    const response = await fetch(API_BASE + "/orders", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({customer_name:name.trim(),phone,address:address.trim(),notes:orderNotes.trim(),items:cartItems.map(p=>({product_id:p.id,quantity:cart[p.id]}))}) });
                     const result = await response.json();
                     if (!response.ok) throw new Error(result.detail || "Could not submit order");
                     Alert.alert("Order request received", "Your request #" + result.id + " has been saved. The team will contact you to confirm.");
-                    setCart({}); setName(""); setPhone(""); setAddress("");
+                    setCart({}); setName(""); setPhone(""); setAddress(""); setOrderNotes("");
                   } catch (error) { Alert.alert("Order not submitted", error.message); }
                   finally { setSendingOrder(false); }
                 }}><Text style={s.primaryButtonText}>{sendingOrder ? "Sending..." : API_BASE ? "Submit order request →" : "Request an order →"}</Text></Pressable>
