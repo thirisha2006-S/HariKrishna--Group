@@ -106,6 +106,12 @@ export default function App() {
   const [hubQuoteDays, setHubQuoteDays] = useState("");
   const [hubQuotes, setHubQuotes] = useState([]);
 
+  const [vetAnimal, setVetAnimal] = useState("Poultry");
+  const [vetConcern, setVetConcern] = useState("");
+  const [vetMessage, setVetMessage] = useState("");
+  const [vetMessages, setVetMessages] = useState([]);
+  const [vetRequests, setVetRequests] = useState([]);
+  const [vetPreferredDate, setVetPreferredDate] = useState("");
   const [orderNotes, setOrderNotes] = useState("");
   const motion = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -184,12 +190,12 @@ export default function App() {
           <View style={s.logo}><Text style={s.logoText}>HK</Text></View>
           <View><Text style={s.brandName}>Harikrishna Group</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View>
         </Pressable>
-        {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Bulk Deals", "Categories", "Cart", "Contact"].map(x =>
+        {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Bulk Deals", "Vet Chat", "Categories", "Cart", "Contact"].map(x =>
           <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)} style={[s.navLink, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navSelected]}><Text style={[s.navText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " (" + cartCount + ")" : ""}</Text></Pressable>
         )}</View> : null}
         <Pressable style={s.bagButton} onPress={() => navigate("Cart")}><Text style={s.bagText}>Bag · {cartCount}</Text></Pressable>
       </View>
-      {!desktop ? <View style={s.mobileNav}>{["Shop", "Wholesale", "Bulk Deals", "Categories", "Cart", "Contact"].map(x =>
+      {!desktop ? <View style={s.mobileNav}>{["Shop", "Wholesale", "Bulk Deals", "Vet Chat", "Categories", "Cart", "Contact"].map(x =>
         <Pressable key={x} onPress={() => navigate(x === "Bulk Deals" ? "Business Hub" : x)}><Text style={[s.mobileNavText, (x === "Bulk Deals" ? page === "Business Hub" : page === x) && s.navTextSelected]}>{x}</Text></Pressable>
       )}</View> : null}
 
@@ -433,6 +439,52 @@ export default function App() {
             </View>:<View style={{padding:14,backgroundColor:"#FFFEFA",borderRadius:11,marginTop:14}}><Text style={{fontSize:10,color:"#827B6D"}}>No quotations added yet. Add real supplier quotes to compare them here.</Text></View>}
           </View>
           <Text style={s.finePrint}>Frontend preview only: requirement drafts and quotation entries remain in the current app session. Supplier cards are placeholders. No supplier is verified, no tender is published and no quotation is transmitted or stored on the server.</Text>
+        </> : null}
+
+        {page === "Vet Chat" && !product ? <>
+          <View style={{backgroundColor:"#102544",borderRadius:23,padding:desktop?32:22,borderWidth:1,borderColor:"#D8B56A",marginBottom:20}}>
+            <Text style={{fontSize:9,letterSpacing:2,fontWeight:"900",color:"#E3C77F"}}>HARIKRISHNA GROUP · VETERINARY CARE</Text>
+            <Text style={{fontSize:desktop?34:28,lineHeight:desktop?41:35,fontWeight:"900",color:"#FFFDF7",marginTop:10}}>Veterinary Doctor Connect</Text>
+            <Text style={{fontSize:12,lineHeight:21,color:"#E1E6ED",marginTop:9,maxWidth:690}}>Prepare a consultation request for your animal and keep your questions organised. A registered veterinarian must review and respond before this becomes a real doctor chat service.</Text>
+            <View style={{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:17}}>
+              {["Animal-specific requests","Photo-ready case notes","Consultation planning"].map(x=><View key={x} style={{backgroundColor:"#263D5D",padding:10,borderRadius:10}}><Text style={{fontSize:9,color:"#F1D99E",fontWeight:"800"}}>{x}</Text></View>)}
+            </View>
+          </View>
+          <View style={{flexDirection:desktop?"row":"column",alignItems:"flex-start",gap:16}}>
+            <View style={{flex:1,width:"100%",backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:18,padding:18}}>
+              <Text style={s.kicker}>NEW CONSULTATION REQUEST</Text>
+              <Text style={{fontSize:21,fontWeight:"900",color:"#152744",marginTop:6}}>Tell us about the animal</Text>
+              <Text style={s.fieldLabel}>ANIMAL TYPE</Text>
+              <View style={{flexDirection:"row",flexWrap:"wrap",gap:7}}>
+                {ANIMAL_OPTIONS.map(x=><Pressable key={x.id} onPress={()=>setVetAnimal(x.id)} style={{paddingHorizontal:12,paddingVertical:10,borderRadius:18,borderWidth:1,borderColor:vetAnimal===x.id?"#152744":"#D9C69F",backgroundColor:vetAnimal===x.id?"#152744":"#FAF7F0"}}><Text style={{fontSize:10,fontWeight:"800",color:vetAnimal===x.id?"#F1D99E":"#625D53"}}>{x.icon} {x.id}</Text></Pressable>)}
+              </View>
+              <Text style={s.fieldLabel}>WHAT WOULD YOU LIKE TO DISCUSS?</Text>
+              <TextInput value={vetConcern} onChangeText={setVetConcern} placeholder="e.g. Reduced appetite, unusual behaviour, general care question..." multiline style={[s.field,{minHeight:105,textAlignVertical:"top"}]}/>
+              <Text style={s.fieldLabel}>PREFERRED CONSULTATION DATE (OPTIONAL)</Text>
+              <TextInput value={vetPreferredDate} onChangeText={setVetPreferredDate} placeholder="e.g. 12 December 2026" style={s.field}/>
+              <Pressable disabled={!vetConcern.trim()} onPress={()=>{setVetRequests(old=>[{id:Date.now().toString(),animal:vetAnimal,concern:vetConcern.trim(),date:vetPreferredDate.trim(),status:"Local draft"} ,...old]);setVetConcern("");setVetPreferredDate("");Alert.alert("Request draft saved","This is saved only in the current app session. It has not been sent to a veterinarian.");}} style={[s.primaryFull,{opacity:vetConcern.trim()?1:0.45}]}><Text style={s.primaryButtonText}>Save consultation request draft →</Text></Pressable>
+              {vetRequests.length>0?<View style={{marginTop:18}}><Text style={{fontSize:13,fontWeight:"900",color:"#152744",marginBottom:9}}>Your saved drafts ({vetRequests.length})</Text>{vetRequests.map(x=><View key={x.id} style={{padding:12,borderWidth:1,borderColor:"#E2D6BE",borderRadius:11,marginBottom:8,backgroundColor:"#FAF7F0"}}><View style={{flexDirection:"row",justifyContent:"space-between",gap:8}}><Text style={{fontSize:11,fontWeight:"900",color:"#152744"}}>{x.animal} consultation</Text><Text style={{fontSize:8,fontWeight:"900",color:"#8A6A2E"}}>LOCAL DRAFT</Text></View><Text style={{fontSize:10,color:"#625D53",lineHeight:17,marginTop:5}}>{x.concern}</Text>{x.date?<Text style={{fontSize:9,color:"#827B6D",marginTop:5}}>Preferred date: {x.date}</Text>:null}</View>)}</View>:null}
+            </View>
+            <View style={{flex:1,width:"100%",backgroundColor:"#F0E8D8",borderWidth:1,borderColor:"#D3BD8E",borderRadius:18,padding:18}}>
+              <Text style={s.kicker}>CHAT PREVIEW</Text><Text style={{fontSize:21,fontWeight:"900",color:"#152744",marginTop:6}}>Your question space</Text>
+              <View style={{backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:12,padding:13,marginTop:13}}>
+                <Text style={{fontSize:10,fontWeight:"900",color:"#152744"}}>Before you start</Text>
+                <Text style={{fontSize:9,lineHeight:16,color:"#625D53",marginTop:5}}>You can draft messages here, but no veterinarian is connected and no reply will be generated. Messages remain in this browser session.</Text>
+              </View>
+              <View style={{marginTop:12,minHeight:130,maxHeight:310}}>
+                {vetMessages.length===0?<View style={{padding:16,backgroundColor:"#FFFEFA",borderRadius:12}}><Text style={{fontSize:10,color:"#827B6D",lineHeight:17}}>No messages yet. Write your question below to add it to this local preview.</Text></View>:<ScrollView nestedScrollEnabled style={{maxHeight:280}}>{vetMessages.map(m=><View key={m.id} style={{alignSelf:"flex-end",maxWidth:"90%",backgroundColor:"#152744",padding:12,borderRadius:13,marginBottom:8}}><Text style={{fontSize:8,color:"#E3C77F",fontWeight:"900",marginBottom:4}}>YOUR MESSAGE · {m.animal}</Text><Text style={{fontSize:10,color:"#FFFDF7",lineHeight:17}}>{m.text}</Text></View>)}</ScrollView>}
+              </View>
+              <Text style={s.fieldLabel}>YOUR MESSAGE</Text>
+              <TextInput value={vetMessage} onChangeText={setVetMessage} placeholder="Type your question or case notes..." multiline style={[s.field,{minHeight:82,textAlignVertical:"top"}]}/>
+              <Pressable disabled={!vetMessage.trim()} onPress={()=>{setVetMessages(old=>[...old,{id:Date.now().toString(),animal:vetAnimal,text:vetMessage.trim()}]);setVetMessage("");}} style={[s.primaryFull,{opacity:vetMessage.trim()?1:0.45}]}><Text style={s.primaryButtonText}>＋ Add to chat draft</Text></Pressable>
+              <Text style={s.finePrint}>Photo attachments, real-time messaging and veterinarian replies are not connected yet.</Text>
+            </View>
+          </View>
+          <View style={{backgroundColor:"#FFF8E9",borderWidth:1,borderColor:"#D9C69F",borderRadius:15,padding:16,marginTop:17}}>
+            <Text style={{fontSize:12,fontWeight:"900",color:"#715526"}}>Important animal-health notice</Text>
+            <Text style={{fontSize:10,lineHeight:17,color:"#625D53",marginTop:5}}>This feature is not an emergency service and does not provide diagnosis, prescriptions or treatment. For breathing difficulty, collapse, severe bleeding, suspected poisoning, inability to stand or rapidly worsening symptoms, contact a local veterinarian or emergency animal hospital immediately. Do not delay urgent care to use this app.</Text>
+          </View>
+          <Text style={s.finePrint}>Frontend preview only. Drafts are not transmitted, stored on the server or visible to a doctor. A production launch requires verified veterinarians, secure accounts, consent, protected messaging, file-upload controls and response-time arrangements.</Text>
         </> : null}
 
         {page === "Categories" && !product ? <>
