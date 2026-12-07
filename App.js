@@ -247,7 +247,7 @@ export default function App() {
             </View>
             <View style={[s.heroVisual, isPhone && s.phoneHeroVisual]}><Image source={{ uri: "https://www.hindustanengineering.in/__l5e/assets-v1/f691a5fd-fad9-469a-838c-8cc6b8d81ff8/animal-feed-hero.jpg" }} style={[s.heroImage, isPhone && s.phoneHeroImage]} resizeMode="cover" /></View>
           </View>
-          <View style={s.benefits}>
+          <View style={[s.benefits, isPhone && s.phoneBenefits]}>
             {[
               { icon:"✦", title:"Thoughtful selection", detail:"Essentials across animal care" },
               { icon:"◇", title:"Clear product details", detail:"Pack and specification guidance" },
@@ -277,7 +277,7 @@ export default function App() {
               </View>
               <View style={s.plannerMetaField}>
                 <Text style={s.finderLabel}>NUMBER OF ANIMALS</Text>
-                <TextInput value={farmSize} onChangeText={value => setFarmSize(value.replace(/[^0-9]/g,"").slice(0,6))} keyboardType="number-pad" placeholder="e.g. 100" placeholderTextColor="#948B7B" style={s.plannerInput}/>
+                <TextInput value={farmSize} onChangeText={value => setFarmSize(value.replace(/[^0-9]/g,"").slice(0,6))} keyboardType="number-pad" placeholder="e.g. 100" placeholderTextColor="#948B7B" style={[s.plannerInput, isPhone && s.phoneFormField]}/>
               </View>
             </View>
             <Text style={s.finderLabel}>HOW OFTEN DO YOU PLAN TO ORDER?</Text>
@@ -300,16 +300,16 @@ export default function App() {
             </View>
             <Text style={s.finderDisclaimer}>Quantities above are the number of product packs or units you choose to request, not calculated feed rations. Confirm pack sizes, animal suitability, availability and pricing with the business before ordering.</Text>
           </View>
-          <View style={s.sectionHeader}><View><Text style={s.kicker}>SHOP BY CATEGORY</Text><Text style={s.sectionTitle}>Care for every kind of animal.</Text></View><Pressable onPress={() => navigate("Categories")}><Text style={s.link}>All categories →</Text></Pressable></View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryRail}>{CATEGORIES.slice(1).map(c =>
+          <View style={[s.sectionHeader, isPhone && s.phoneSectionHeader]}><View><Text style={s.kicker}>SHOP BY CATEGORY</Text><Text style={[s.sectionTitle, isPhone && s.phoneSectionTitle]}>Care for every kind of animal.</Text></View><Pressable onPress={() => navigate("Categories")}><Text style={s.link}>All categories →</Text></Pressable></View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.categoryRail, isPhone && s.phoneSectionRail]}>{CATEGORIES.slice(1).map(c =>
             <Pressable key={c.id} onPress={() => { setCategory(c.id); setSearch(""); }} style={s.categoryCard}><Text style={s.categoryIcon}>{c.icon}</Text><Text style={s.categoryName}>{c.id}</Text><Text style={s.categoryNote}>{c.note}</Text><Text style={s.categoryArrow}>↗</Text></Pressable>
           )}</ScrollView>
-          <View style={s.sectionHeader}><View><Text style={s.kicker}>YOUR NEXT FARM ESSENTIALS</Text><Text style={s.sectionTitle}>Popular on PALAMANER HARIKRISHNA GROUP</Text></View><Text style={s.countText}>{products.length} items{catalogMode === "live" ? " · Live catalogue" : catalogMode === "offline" ? " · Preview catalogue" : " · Preview catalogue"}</Text></View>
-          <View style={s.searchBox}><Text style={s.searchGlyph}>⌕</Text><TextInput value={search} onChangeText={setSearch} placeholder="Search feed, supplements, equipment..." placeholderTextColor="#71809A" style={s.searchInput} /></View>
+          <View style={[s.sectionHeader, isPhone && s.phoneSectionHeader]}><View><Text style={s.kicker}>YOUR NEXT FARM ESSENTIALS</Text><Text style={[s.sectionTitle, isPhone && s.phoneSectionTitle]}>Popular on PALAMANER HARIKRISHNA GROUP</Text></View><Text style={s.countText}>{products.length} items{catalogMode === "live" ? " · Live catalogue" : catalogMode === "offline" ? " · Preview catalogue" : " · Preview catalogue"}</Text></View>
+          <View style={s.searchBox}><Text style={s.searchGlyph}>⌕</Text><TextInput value={search} onChangeText={setSearch} placeholder="Search feed, supplements, equipment..." placeholderTextColor="#71809A" style={[s.searchInput, isPhone && s.phoneFormField]} /></View>
           <View style={s.filters}>{CATEGORIES.map(c => <Pressable key={c.id} onPress={() => setCategory(c.id)} style={[s.filter, category === c.id && s.filterActive]}><Text style={[s.filterText, category === c.id && s.filterTextActive]}>{c.id}</Text></Pressable>)}</View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.products}>{products.map(p => <ProductCard key={p.id} item={p} />)}</ScrollView>
           {products.length === 0 ? <Text style={s.emptyText}>No matching products. Try a different search.</Text> : null}
-          <View style={s.infoBanner}><Text style={s.bannerTitle}>Need help choosing?</Text><Text style={s.bannerText}>Contact the team for product availability and bulk enquiries. For animal health concerns, consult a qualified veterinarian.</Text><Pressable onPress={() => navigate("Contact")} style={s.secondaryButton}><Text style={s.secondaryButtonText}>Contact us →</Text></Pressable></View>
+          <View style={[s.infoBanner, isPhone && s.phoneInfoBanner]}><Text style={s.bannerTitle}>Need help choosing?</Text><Text style={s.bannerText}>Contact the team for product availability and bulk enquiries. For animal health concerns, consult a qualified veterinarian.</Text><Pressable onPress={() => navigate("Contact")} style={s.secondaryButton}><Text style={s.secondaryButtonText}>Contact us →</Text></Pressable></View>
         </> : null}
 
 
@@ -329,7 +329,7 @@ export default function App() {
             </View>
           </View>
           <View style={{flexDirection:desktop?"row":"column",alignItems:desktop?"center":"flex-start",justifyContent:"space-between",gap:12,marginBottom:14}}>
-            <View><Text style={s.kicker}>WHOLESALE CATALOGUE</Text><Text style={s.sectionTitle}>Build your bulk basket</Text><Text style={{fontSize:10,color:"#AAB4C2",marginTop:5}}>Select the quantities you want quoted.</Text></View>
+            <View><Text style={s.kicker}>WHOLESALE CATALOGUE</Text><Text style={[s.sectionTitle, isPhone && s.phoneSectionTitle]}>Build your bulk basket</Text><Text style={{fontSize:10,color:"#AAB4C2",marginTop:5}}>Select the quantities you want quoted.</Text></View>
             <View style={{backgroundColor:"#17263B",borderRadius:12,padding:12,borderWidth:1,borderColor:"#3A4A60"}}><Text style={{fontSize:10,fontWeight:"900",color:"#F7F4EC"}}>{bulkSelected.length} products · {bulkCount} units selected</Text></View>
           </View>
           <View style={{backgroundColor:"#17263B",borderWidth:1,borderColor:"#3A4A60",borderRadius:17,padding:17,marginBottom:16}}>
@@ -414,22 +414,22 @@ export default function App() {
             <Text style={s.kicker}>BUYER WORKSPACE</Text><Text style={{fontSize:22,fontWeight:"900",color:"#F7F4EC",marginTop:6}}>Create a bulk requirement</Text>
             <Text style={{fontSize:10,lineHeight:17,color:"#AAB4C2",marginTop:5}}>Create a buying request with the details suppliers need to prepare a useful quotation. Your draft stays in this browser session and is not published or sent.</Text>
             <Text style={s.fieldLabel}>WHAT DO YOU NEED?</Text>
-            <TextInput value={hubTenderTitle} onChangeText={setHubTenderTitle} placeholder="e.g. Layer feed for a poultry farm" style={s.field}/>
+            <TextInput value={hubTenderTitle} onChangeText={setHubTenderTitle} placeholder="e.g. Layer feed for a poultry farm" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]}/>
             <Text style={s.fieldLabel}>PRODUCT CATEGORY</Text>
             <View style={{flexDirection:"row",flexWrap:"wrap",gap:7}}>
               {CATEGORIES.slice(1).map(c=><Pressable key={c.id} onPress={()=>setHubTenderCategory(c.id)} style={{paddingHorizontal:11,paddingVertical:9,borderRadius:18,backgroundColor:hubTenderCategory===c.id?"#F7F4EC":"#17263B",borderWidth:1,borderColor:hubTenderCategory===c.id?"#F7F4EC":"#34445A"}}><Text style={{fontSize:9,fontWeight:"800",color:hubTenderCategory===c.id?"#F1D99E":"#C0CAD6"}}>{c.id}</Text></Pressable>)}
             </View>
             <View style={{flexDirection:desktop?"row":"column",gap:12,marginTop:5}}>
-              <View style={{flex:1}}><Text style={s.fieldLabel}>QUANTITY / UNITS</Text><TextInput value={hubTenderQty} onChangeText={setHubTenderQty} placeholder="e.g. 250 bags" style={s.field}/></View>
-              <View style={{flex:1}}><Text style={s.fieldLabel}>DELIVERY LOCATION</Text><TextInput value={hubTenderLocation} onChangeText={setHubTenderLocation} placeholder="City, district or PIN code" style={s.field}/></View>
-              <View style={{flex:1}}><Text style={s.fieldLabel}>NEEDED BY (OPTIONAL)</Text><TextInput value={hubTenderDate} onChangeText={setHubTenderDate} placeholder="e.g. 20 Jan 2027" style={s.field}/></View>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>QUANTITY / UNITS</Text><TextInput value={hubTenderQty} onChangeText={setHubTenderQty} placeholder="e.g. 250 bags" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]}/></View>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>DELIVERY LOCATION</Text><TextInput value={hubTenderLocation} onChangeText={setHubTenderLocation} placeholder="City, district or PIN code" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]}/></View>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>NEEDED BY (OPTIONAL)</Text><TextInput value={hubTenderDate} onChangeText={setHubTenderDate} placeholder="e.g. 20 Jan 2027" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]}/></View>
             </View>
             <Pressable disabled={!hubTenderTitle.trim()||!hubTenderQty.trim()||!hubTenderLocation.trim()} onPress={()=>{const tenderId=Date.now().toString();setHubTenders(old=>[{id:tenderId,title:hubTenderTitle.trim(),category:hubTenderCategory,qty:hubTenderQty.trim(),location:hubTenderLocation.trim(),date:hubTenderDate.trim(),status:"Local draft"},...old]);setHubQuoteTenderId(tenderId);setHubTenderTitle("");setHubTenderQty("");setHubTenderLocation("");setHubTenderDate("");Alert.alert("Draft created","Your requirement draft is saved in this browser session. It has not been published or sent to suppliers.");}} style={[s.primaryFull,{opacity:!hubTenderTitle.trim()||!hubTenderQty.trim()||!hubTenderLocation.trim() ? 0.45 : 1}]}><Text style={s.primaryButtonText}>＋ Save requirement draft</Text></Pressable>
             {hubTenders.length>0?<View style={{marginTop:20}}><Text style={{fontSize:13,fontWeight:"900",color:"#F7F4EC",marginBottom:10}}>Your draft requirements ({hubTenders.length})</Text>{hubTenders.map(t=><View key={t.id} style={{padding:13,borderWidth:1,borderColor:"#34445A",borderRadius:12,marginBottom:8,backgroundColor:"#17263B"}}><View style={{flexDirection:"row",justifyContent:"space-between",gap:8}}><Text style={{fontSize:11,fontWeight:"900",color:"#F7F4EC",flex:1}}>{t.title}</Text><Text style={{fontSize:8,fontWeight:"900",color:"#D8B56A"}}>LOCAL DRAFT</Text></View><Text style={{fontSize:9,color:"#C0CAD6",marginTop:5}}>{t.category} · {t.qty} · {t.location}{t.date?" · Needed by "+t.date:""}</Text></View>)}</View>:null}
           </View>
 
           <View style={{marginBottom:20}}>
-            <Text style={s.kicker}>SUPPLIER NETWORK</Text><Text style={s.sectionTitle}>Supplier directory preview</Text>
+            <Text style={s.kicker}>SUPPLIER NETWORK</Text><Text style={[s.sectionTitle, isPhone && s.phoneSectionTitle]}>Supplier directory preview</Text>
             <Text style={{fontSize:10,lineHeight:17,color:"#AAB4C2",marginTop:5,marginBottom:13}}>Profile cards show the planned marketplace experience. These are illustrative placeholders, not registered or verified suppliers.</Text>
             <View style={{flexDirection:"row",flexWrap:"wrap",gap:12}}>
               {[
@@ -457,11 +457,11 @@ export default function App() {
               <Text style={{fontSize:10,fontWeight:"900",color:"#F7F4EC"}}>Comparing for: {hubTenders.find(t=>t.id===hubQuoteTenderId).title}</Text>
               <Text style={{fontSize:9,color:"#C0CAD6",marginTop:4}}>{hubTenders.find(t=>t.id===hubQuoteTenderId).category} · Required: {hubTenders.find(t=>t.id===hubQuoteTenderId).qty} · Delivery: {hubTenders.find(t=>t.id===hubQuoteTenderId).location}</Text>
             </View>:null}
-            <Text style={s.fieldLabel}>SUPPLIER / BUSINESS NAME</Text><TextInput value={hubSupplierName} onChangeText={setHubSupplierName} placeholder="Enter supplier name" style={s.field}/>
+            <Text style={s.fieldLabel}>SUPPLIER / BUSINESS NAME</Text><TextInput value={hubSupplierName} onChangeText={setHubSupplierName} placeholder="Enter supplier name" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]}/>
             <View style={{flexDirection:desktop?"row":"column",gap:12}}>
-              <View style={{flex:1}}><Text style={s.fieldLabel}>QUOTED UNIT PRICE (₹)</Text><TextInput value={hubQuotePrice} onChangeText={setHubQuotePrice} keyboardType="decimal-pad" placeholder="e.g. 1250" style={s.field}/></View>
-              <View style={{flex:1}}><Text style={s.fieldLabel}>DELIVERY TIME (DAYS)</Text><TextInput value={hubQuoteDays} onChangeText={setHubQuoteDays} keyboardType="number-pad" placeholder="e.g. 4" style={s.field}/></View>
-              <View style={{flex:1}}><Text style={s.fieldLabel}>OFFER VALID UNTIL</Text><TextInput value={hubQuoteValidity} onChangeText={setHubQuoteValidity} placeholder="e.g. 20 Jan 2027" style={s.field}/></View>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>QUOTED UNIT PRICE (₹)</Text><TextInput value={hubQuotePrice} onChangeText={setHubQuotePrice} keyboardType="decimal-pad" placeholder="e.g. 1250" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]}/></View>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>DELIVERY TIME (DAYS)</Text><TextInput value={hubQuoteDays} onChangeText={setHubQuoteDays} keyboardType="number-pad" placeholder="e.g. 4" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]}/></View>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>OFFER VALID UNTIL</Text><TextInput value={hubQuoteValidity} onChangeText={setHubQuoteValidity} placeholder="e.g. 20 Jan 2027" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]}/></View>
             </View>
             <Pressable disabled={!hubQuoteTenderId||!hubSupplierName.trim()||!Number.isFinite(Number(hubQuotePrice))||hubQuotePrice.trim()===""||Number(hubQuotePrice)<=0} onPress={()=>{setHubQuotes(old=>[...old,{id:Date.now().toString(),tenderId:hubQuoteTenderId,supplier:hubSupplierName.trim(),unitPrice:Number(hubQuotePrice),days:hubQuoteDays.trim(),validity:hubQuoteValidity.trim()}]);setHubSupplierName("");setHubQuotePrice("");setHubQuoteDays("");setHubQuoteValidity("");}} style={[s.primaryFull,{opacity:!hubQuoteTenderId||!hubSupplierName.trim()||!Number.isFinite(Number(hubQuotePrice))||hubQuotePrice.trim()===""||Number(hubQuotePrice)<=0 ? 0.45 : 1}]}><Text style={s.primaryButtonText}>＋ Add received quotation</Text></Pressable>
             {hubQuoteTenderId&&hubQuotes.filter(q=>q.tenderId===hubQuoteTenderId).length>0?<View style={{marginTop:18}}>
@@ -499,9 +499,9 @@ export default function App() {
                 {ANIMAL_OPTIONS.map(x=><Pressable key={x.id} onPress={()=>setVetAnimal(x.id)} style={{paddingHorizontal:12,paddingVertical:10,borderRadius:18,borderWidth:1,borderColor:vetAnimal===x.id?"#F7F4EC":"#3A4A60",backgroundColor:vetAnimal===x.id?"#F7F4EC":"#17263B"}}><Text style={{fontSize:10,fontWeight:"800",color:vetAnimal===x.id?"#F1D99E":"#C0CAD6"}}>{x.icon} {x.id}</Text></Pressable>)}
               </View>
               <Text style={s.fieldLabel}>WHAT WOULD YOU LIKE TO DISCUSS?</Text>
-              <TextInput value={vetConcern} onChangeText={setVetConcern} placeholder="e.g. Reduced appetite, unusual behaviour, general care question..." multiline style={[s.field,{minHeight:105,textAlignVertical:"top"}]}/>
+              <TextInput value={vetConcern} onChangeText={setVetConcern} placeholder="e.g. Reduced appetite, unusual behaviour, general care question..." multiline style={[s.field, isPhone && s.phoneFormField,{minHeight:105,textAlignVertical:"top"}]}/>
               <Text style={s.fieldLabel}>PREFERRED CONSULTATION DATE (OPTIONAL)</Text>
-              <TextInput value={vetPreferredDate} onChangeText={setVetPreferredDate} placeholder="e.g. 12 December 2026" style={s.field}/>
+              <TextInput value={vetPreferredDate} onChangeText={setVetPreferredDate} placeholder="e.g. 12 December 2026" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]}/>
               <Pressable disabled={!vetConcern.trim()} onPress={()=>{setVetRequests(old=>[{id:Date.now().toString(),animal:vetAnimal,concern:vetConcern.trim(),date:vetPreferredDate.trim(),status:"Local draft"} ,...old]);setVetConcern("");setVetPreferredDate("");Alert.alert("Request draft saved","This is saved only in the current app session. It has not been sent to a veterinarian.");}} style={[s.primaryFull,{opacity:vetConcern.trim()?1:0.45}]}><Text style={s.primaryButtonText}>Save consultation request draft →</Text></Pressable>
               {vetRequests.length>0?<View style={{marginTop:18}}><Text style={{fontSize:13,fontWeight:"900",color:"#F7F4EC",marginBottom:9}}>Your saved drafts ({vetRequests.length})</Text>{vetRequests.map(x=><View key={x.id} style={{padding:12,borderWidth:1,borderColor:"#34445A",borderRadius:11,marginBottom:8,backgroundColor:"#17263B"}}><View style={{flexDirection:"row",justifyContent:"space-between",gap:8}}><Text style={{fontSize:11,fontWeight:"900",color:"#F7F4EC"}}>{x.animal} consultation</Text><Text style={{fontSize:8,fontWeight:"900",color:"#D8B56A"}}>LOCAL DRAFT</Text></View><Text style={{fontSize:10,color:"#C0CAD6",lineHeight:17,marginTop:5}}>{x.concern}</Text>{x.date?<Text style={{fontSize:9,color:"#AAB4C2",marginTop:5}}>Preferred date: {x.date}</Text>:null}</View>)}</View>:null}
             </View>
@@ -515,7 +515,7 @@ export default function App() {
                 {vetMessages.length===0?<View style={{padding:16,backgroundColor:"#111E30",borderRadius:12}}><Text style={{fontSize:10,color:"#AAB4C2",lineHeight:17}}>No messages yet. Write your question below to add it to this local preview.</Text></View>:<ScrollView nestedScrollEnabled style={{maxHeight:280}}>{vetMessages.map(m=><View key={m.id} style={{alignSelf:"flex-end",maxWidth:"90%",backgroundColor:"#F7F4EC",padding:12,borderRadius:13,marginBottom:8}}><Text style={{fontSize:8,color:"#E3C77F",fontWeight:"900",marginBottom:4}}>YOUR MESSAGE · {m.animal}</Text><Text style={{fontSize:10,color:"#FFFDF7",lineHeight:17}}>{m.text}</Text></View>)}</ScrollView>}
               </View>
               <Text style={s.fieldLabel}>YOUR MESSAGE</Text>
-              <TextInput value={vetMessage} onChangeText={setVetMessage} placeholder="Type your question or case notes..." multiline style={[s.field,{minHeight:82,textAlignVertical:"top"}]}/>
+              <TextInput value={vetMessage} onChangeText={setVetMessage} placeholder="Type your question or case notes..." multiline style={[s.field, isPhone && s.phoneFormField,{minHeight:82,textAlignVertical:"top"}]}/>
               <Pressable disabled={!vetMessage.trim()} onPress={()=>{setVetMessages(old=>[...old,{id:Date.now().toString(),animal:vetAnimal,text:vetMessage.trim()}]);setVetMessage("");}} style={[s.primaryFull,{opacity:vetMessage.trim()?1:0.45}]}><Text style={s.primaryButtonText}>＋ Add to chat draft</Text></Pressable>
               <Text style={s.finePrint}>Photo attachments, real-time messaging and veterinarian replies are not connected yet.</Text>
             </View>
@@ -528,22 +528,22 @@ export default function App() {
         </> : null}
 
         {page === "Categories" && !product ? <>
-          <Text style={s.kicker}>SHOP THE RANGE</Text><Text style={s.pageTitle}>Browse categories</Text><Text style={s.pageIntro}>A growing range for farms, livestock and companion animals.</Text>
-          <View style={s.categoryGrid}>{CATEGORIES.slice(1).map(c =>
+          <Text style={s.kicker}>SHOP THE RANGE</Text><Text style={[s.pageTitle, isPhone && s.phonePageTitle]}>Browse categories</Text><Text style={[s.pageIntro, isPhone && s.phonePageIntro]}>A growing range for farms, livestock and companion animals.</Text>
+          <View style={[s.categoryGrid, isPhone && s.phoneCategoryGrid]}>{CATEGORIES.slice(1).map(c =>
             <Pressable key={c.id} onPress={() => { setCategory(c.id); navigate("Shop"); }} style={s.categoryLarge}><Text style={s.categoryIcon}>{c.icon}</Text><Text style={s.categoryName}>{c.id}</Text><Text style={s.categoryNote}>{c.note}</Text><Text style={s.link}>Explore products →</Text></Pressable>
           )}</View>
         </> : null}
 
         {page === "Cart" && !product ? <>
-          <Text style={s.kicker}>YOUR SELECTION</Text><Text style={s.pageTitle}>Shopping bag</Text>
-          {cartItems.length === 0 ? <View style={s.emptyCart}><Text style={s.emptyIcon}>🛍️</Text><Text style={s.sectionTitle}>Your bag is empty</Text><Text style={s.pageIntro}>Discover useful essentials for your animals.</Text><Pressable style={s.primaryButton} onPress={() => navigate("Shop")}><Text style={s.primaryButtonText}>Continue shopping →</Text></Pressable></View> :
+          <Text style={s.kicker}>YOUR SELECTION</Text><Text style={[s.pageTitle, isPhone && s.phonePageTitle]}>Shopping bag</Text>
+          {cartItems.length === 0 ? <View style={s.emptyCart}><Text style={s.emptyIcon}>🛍️</Text><Text style={[s.sectionTitle, isPhone && s.phoneSectionTitle]}>Your bag is empty</Text><Text style={[s.pageIntro, isPhone && s.phonePageIntro]}>Discover useful essentials for your animals.</Text><Pressable style={s.primaryButton} onPress={() => navigate("Shop")}><Text style={s.primaryButtonText}>Continue shopping →</Text></Pressable></View> :
             <View style={[s.cartLayout, desktop && s.cartDesktop]}>
-              <View style={s.cartList}>{cartItems.map(p => <View key={p.id} style={s.cartItem}><Image source={{ uri: p.image }} style={s.cartImage} /><View style={s.cartItemInfo}><Text style={s.productName}>{p.name}</Text><Text style={s.unit}>{p.unit}</Text><Text style={s.price}>{money(p.price)} each</Text><Text style={s.finePrint}>Indicative online benchmark</Text></View><View style={s.quantity}><Pressable onPress={() => quantity(p.id,-1)} style={s.qtyButton}><Text>−</Text></Pressable><Text style={s.qtyValue}>{cart[p.id]}</Text><Pressable onPress={() => quantity(p.id,1)} style={s.qtyButton}><Text>＋</Text></Pressable></View></View>)}</View>
-              <View style={s.summary}><Text style={s.summaryTitle}>Order summary</Text><View style={s.summaryLine}><Text style={s.muted}>Product subtotal</Text><Text style={s.summaryValue}>To be confirmed</Text></View><View style={s.summaryLine}><Text style={s.muted}>Delivery charges</Text><Text style={s.summaryValue}>To be confirmed</Text></View><View style={s.rule} /><View style={s.summaryLine}><Text style={s.summaryTotal}>Final total</Text><Text style={s.summaryTotal}>To be confirmed</Text></View>
-                <Text style={s.fieldLabel}>NAME</Text><TextInput value={name} onChangeText={setName} placeholder="Your name" style={s.field} />
-                <Text style={s.fieldLabel}>MOBILE NUMBER</Text><TextInput value={phone} onChangeText={setPhone} placeholder="10-digit number" keyboardType="phone-pad" maxLength={10} style={s.field} />
-                {API_BASE ? <><Text style={s.fieldLabel}>DELIVERY ADDRESS</Text><TextInput value={address} onChangeText={setAddress} placeholder="Full address with area and pincode" multiline style={[s.field,{minHeight:76,textAlignVertical:"top"}]} /></> : null}
-                <Text style={s.fieldLabel}>ORDER NOTES / WHOLESALE REQUIREMENTS (OPTIONAL)</Text><TextInput value={orderNotes} onChangeText={setOrderNotes} placeholder="Preferred pack sizes, delivery timeline or quotation details" multiline style={[s.field,{minHeight:64,textAlignVertical:"top"}]} />
+              <View style={s.cartList}>{cartItems.map(p => <View key={p.id} style={s.cartItem}><Image source={{ uri: p.image }} style={[s.cartImage, isPhone && s.phoneCartImage]} /><View style={s.cartItemInfo}><Text style={s.productName}>{p.name}</Text><Text style={s.unit}>{p.unit}</Text><Text style={s.price}>{money(p.price)} each</Text><Text style={s.finePrint}>Indicative online benchmark</Text></View><View style={s.quantity}><Pressable onPress={() => quantity(p.id,-1)} style={s.qtyButton}><Text>−</Text></Pressable><Text style={s.qtyValue}>{cart[p.id]}</Text><Pressable onPress={() => quantity(p.id,1)} style={s.qtyButton}><Text>＋</Text></Pressable></View></View>)}</View>
+              <View style={[s.summary, isPhone && s.phoneSummary]}><Text style={s.summaryTitle}>Order summary</Text><View style={s.summaryLine}><Text style={s.muted}>Product subtotal</Text><Text style={s.summaryValue}>To be confirmed</Text></View><View style={s.summaryLine}><Text style={s.muted}>Delivery charges</Text><Text style={s.summaryValue}>To be confirmed</Text></View><View style={s.rule} /><View style={s.summaryLine}><Text style={s.summaryTotal}>Final total</Text><Text style={s.summaryTotal}>To be confirmed</Text></View>
+                <Text style={s.fieldLabel}>NAME</Text><TextInput value={name} onChangeText={setName} placeholder="Your name" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]} />
+                <Text style={s.fieldLabel}>MOBILE NUMBER</Text><TextInput value={phone} onChangeText={setPhone} placeholder="10-digit number" keyboardType="phone-pad" maxLength={10} style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]} />
+                {API_BASE ? <><Text style={s.fieldLabel}>DELIVERY ADDRESS</Text><TextInput value={address} onChangeText={setAddress} placeholder="Full address with area and pincode" multiline style={[s.field, isPhone && s.phoneFormField,{minHeight:76,textAlignVertical:"top"}]} /></> : null}
+                <Text style={s.fieldLabel}>ORDER NOTES / WHOLESALE REQUIREMENTS (OPTIONAL)</Text><TextInput value={orderNotes} onChangeText={setOrderNotes} placeholder="Preferred pack sizes, delivery timeline or quotation details" multiline style={[s.field, isPhone && s.phoneFormField,{minHeight:64,textAlignVertical:"top"}]} />
                 <Pressable style={s.primaryFull} disabled={sendingOrder} onPress={async () => {
                   if (!name.trim() || !/^\d{10}$/.test(phone)) { Alert.alert("Check your details", "Enter your name and a valid 10-digit mobile number."); return; }
                   if (!API_BASE) { Alert.alert("Demo order request", "Configure EXPO_PUBLIC_API_URL to save orders."); return; }
@@ -564,15 +564,15 @@ export default function App() {
         </> : null}
 
         {page === "Contact" && !product ? <>
-          <Text style={s.kicker}>WE'RE HERE TO HELP</Text><Text style={s.pageTitle}>Contact PALAMANER HARIKRISHNA GROUP</Text><Text style={s.pageIntro}>For product questions, availability and bulk enquiries, reach out to the business team.</Text>
-          <View style={s.contactCard}><Text style={s.contactIcon}>✉</Text><Text style={s.contactTitle}>Product enquiries</Text><Text style={s.bannerText}>Ask about product specifications, pack sizes, availability and bulk requirements.</Text><Text style={s.contactPlaceholder}>Business email and phone number to be added by the owner.</Text></View>
-          <View style={s.contactCard}><Text style={s.contactIcon}>⌂</Text><Text style={s.contactTitle}>Business details</Text><Text style={s.bannerText}>PALAMANER HARIKRISHNA GROUP · Animal Care & Farm Supplies</Text><Text style={s.contactPlaceholder}>Principal business location: Palamaner, Chittoor, Andhra Pradesh – 517408.</Text><Text style={s.contactPlaceholder}>Trade name: PALAMANER HARIKRISHNA GROUP.</Text></View>
-          <View style={s.infoBanner}><Text style={s.bannerTitle}>Important</Text><Text style={s.bannerText}>This store helps customers discover products. It does not provide veterinary diagnosis or replace professional advice.</Text></View>
+          <Text style={s.kicker}>WE'RE HERE TO HELP</Text><Text style={[s.pageTitle, isPhone && s.phonePageTitle]}>Contact PALAMANER HARIKRISHNA GROUP</Text><Text style={[s.pageIntro, isPhone && s.phonePageIntro]}>For product questions, availability and bulk enquiries, reach out to the business team.</Text>
+          <View style={[s.contactCard, isPhone && s.phoneContactCard]}><Text style={s.contactIcon}>✉</Text><Text style={s.contactTitle}>Product enquiries</Text><Text style={s.bannerText}>Ask about product specifications, pack sizes, availability and bulk requirements.</Text><Text style={s.contactPlaceholder}>Business email and phone number to be added by the owner.</Text></View>
+          <View style={[s.contactCard, isPhone && s.phoneContactCard]}><Text style={s.contactIcon}>⌂</Text><Text style={s.contactTitle}>Business details</Text><Text style={s.bannerText}>PALAMANER HARIKRISHNA GROUP · Animal Care & Farm Supplies</Text><Text style={s.contactPlaceholder}>Principal business location: Palamaner, Chittoor, Andhra Pradesh – 517408.</Text><Text style={s.contactPlaceholder}>Trade name: PALAMANER HARIKRISHNA GROUP.</Text></View>
+          <View style={[s.infoBanner, isPhone && s.phoneInfoBanner]}><Text style={s.bannerTitle}>Important</Text><Text style={s.bannerText}>This store helps customers discover products. It does not provide veterinary diagnosis or replace professional advice.</Text></View>
         </> : null}
 
-        {product ? <View style={[s.detail, desktop && s.detailDesktop]}><Image source={{ uri: product.image }} style={s.detailImage} resizeMode="cover" /><View style={s.detailInfo}><Pressable onPress={() => setProduct(null)}><Text style={s.link}>← Back to products</Text></Pressable><Text style={[s.kicker,{marginTop:24}]}>{product.category.toUpperCase()} · {product.type.toUpperCase()}</Text><Text style={s.detailTitle}>{product.name}</Text><Text style={s.rating}>Illustrative catalogue item</Text><Text style={s.detailPrice}>{money(product.price)}</Text><Text style={s.unit}>{product.unit}</Text><Text style={s.finePrint}>Indicative online benchmark · not the confirmed PALAMANER HARIKRISHNA GROUP price</Text><Text style={s.detailDescription}>{product.description}</Text><Pressable style={s.primaryFull} onPress={() => { add(product.id); setProduct(null); navigate("Cart"); }}><Text style={s.primaryButtonText}>Add to bag →</Text></Pressable><Text style={s.finePrint}>Reference product photo and information: {product.imageSource}. This is not confirmation of stock or brand affiliation. Obtain supplier permission and replace with owner-approved product photos before commercial launch.</Text></View></View> : null}
+        {product ? <View style={[s.detail, desktop && s.detailDesktop]}><Image source={{ uri: product.image }} style={[s.detailImage, isPhone && s.phoneDetailImage]} resizeMode="cover" /><View style={s.detailInfo}><Pressable onPress={() => setProduct(null)}><Text style={s.link}>← Back to products</Text></Pressable><Text style={[s.kicker,{marginTop:24}]}>{product.category.toUpperCase()} · {product.type.toUpperCase()}</Text><Text style={s.detailTitle}>{product.name}</Text><Text style={s.rating}>Illustrative catalogue item</Text><Text style={s.detailPrice}>{money(product.price)}</Text><Text style={s.unit}>{product.unit}</Text><Text style={s.finePrint}>Indicative online benchmark · not the confirmed PALAMANER HARIKRISHNA GROUP price</Text><Text style={s.detailDescription}>{product.description}</Text><Pressable style={[s.primaryFull, isPhone && s.phonePrimaryButton]} onPress={() => { add(product.id); setProduct(null); navigate("Cart"); }}><Text style={s.primaryButtonText}>Add to bag →</Text></Pressable><Text style={s.finePrint}>Reference product photo and information: {product.imageSource}. This is not confirmation of stock or brand affiliation. Obtain supplier permission and replace with owner-approved product photos before commercial launch.</Text></View></View> : null}
 
-        <View style={s.footer}><View><Text style={s.footerBrand}>PALAMANER HARIKRISHNA GROUP</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View><Text style={s.footerTagline}>Care for every creature. Support for every caretaker.</Text><Text style={s.finePrint}>© {new Date().getFullYear()} PALAMANER HARIKRISHNA GROUP · Storefront preview</Text></View>
+        <View style={[s.footer, isPhone && s.phoneFooter]}><View><Text style={s.footerBrand}>PALAMANER HARIKRISHNA GROUP</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View><Text style={s.footerTagline}>Care for every creature. Support for every caretaker.</Text><Text style={s.finePrint}>© {new Date().getFullYear()} PALAMANER HARIKRISHNA GROUP · Storefront preview</Text></View>
       </ScrollView>
       {showBrandIntro ? (
         <Animated.View style={[s.brandIntro, { opacity: introOpacity }]}>
@@ -787,6 +787,15 @@ const s = StyleSheet.create({
   phoneHeroVisual:{width:"48%",flexGrow:0,flexShrink:1,flexBasis:"48%",height:300,minHeight:300,borderRadius:11,alignSelf:"center"},
   phoneHeroImage:{width:"100%",height:300,minHeight:300},
   phoneSectionTitle:{fontSize:20,lineHeight:26},
+  phonePageIntro:{fontSize:12,lineHeight:19,marginBottom:18},
+  phoneSectionHeader:{marginTop:26,marginBottom:12,alignItems:"flex-start",flexWrap:"wrap"},
+  phoneCategoryGrid:{gap:10},
+  phoneBenefits:{justifyContent:"flex-start",gap:12,paddingVertical:16},
+  phoneContactCard:{padding:16},
+  phoneInfoBanner:{padding:16,marginTop:22},
+  phonePlannerProductRow:{alignItems:"center",gap:7,padding:8},
+  phoneCartLayout:{gap:12},
+
   phoneSectionHeader:{marginTop:27,marginBottom:12,alignItems:"flex-start"},
   phonePlannerPanel:{padding:15,borderRadius:15,marginTop:18},
   phonePlannerHeading:{alignItems:"flex-start",gap:10},
@@ -796,6 +805,7 @@ const s = StyleSheet.create({
   phonePlannerSummary:{flexDirection:"column",alignItems:"stretch",padding:13},
   phonePlannerBuildButton:{alignItems:"center",width:"100%"},
   phoneProductCard:{width:"100%",maxWidth:420},
+  phoneProductBody:{padding:12},
   phoneProductPhoto:{height:190},
   phoneProductBody:{padding:13},
   phoneCartItem:{flexWrap:"wrap",alignItems:"flex-start"},
@@ -803,7 +813,7 @@ const s = StyleSheet.create({
   phoneSummary:{maxWidth:undefined},
   phoneDetailImage:{height:245,maxWidth:undefined},
   phonePageTitle:{fontSize:28,lineHeight:34},
-  phoneFormField:{fontSize:14,minHeight:46},
+  phoneFormField:{fontSize:16,minHeight:46},
   phonePrimaryButton:{alignSelf:"stretch",alignItems:"center"},
   phoneWholesaleHero:{padding:17,borderRadius:16},
   phoneWholesaleProduct:{alignItems:"flex-start",flexWrap:"wrap"},
