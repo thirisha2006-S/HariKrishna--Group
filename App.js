@@ -779,7 +779,7 @@ const s = StyleSheet.create({
   phoneHero:{padding:14,borderRadius:16,minHeight:390,gap:14,width:"100%",alignSelf:"stretch",flexDirection:"row",alignItems:"center"},
   phoneHeroCopy:{width:"48%",minWidth:0,flexGrow:0,flexShrink:1,flexBasis:"48%",paddingVertical:8,justifyContent:"center"},
   phoneHeroTitle:{fontSize:18,lineHeight:22,letterSpacing:-.35,marginTop:9,maxWidth:"100%",width:"100%"},
-  phoneHeroDescription:{fontSize:width < 430 ? 9 : 11,lineHeight:width < 430 ? 13 : 17,marginTop:8,maxWidth:"100%",width:"100%"},
+  phoneHeroDescription:{fontSize:10,lineHeight:14,marginTop:8,maxWidth:"100%",width:"100%"},
   phoneHeroButton:{alignSelf:"stretch",alignItems:"center",marginTop:10,paddingHorizontal:5,paddingVertical:10,borderRadius:8},
   phoneDoctorButton:{alignSelf:"stretch",alignItems:"center",marginTop:7,paddingVertical:9,paddingHorizontal:5,borderRadius:8},
   phoneCategoryLinks:{marginTop:9,gap:4,flexDirection:"row",flexWrap:"wrap"},
