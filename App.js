@@ -105,10 +105,6 @@ export default function App() {
     fetch(API_BASE + "/products")
       .then(response => { if (!response.ok) throw new Error("Catalogue unavailable"); return response.json(); })
       .then(items => {
-        setCatalog(items.map(p => ({ ...p, type: p.product_type, image: p.image_url || "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=900&q=80", rating: "—", tag: p.stock > 0 ? "In stock" : "Availability on request" })));
-        setCatalogMode("live");
-      })
-      .then(items => {
         if (Array.isArray(items) && items.length) {
           setCatalog(items.map(p => ({ ...p, type: p.product_type, image: p.image_url || "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=900&q=80", rating: "—", tag: p.stock > 0 ? "In stock" : "Availability on request" })));
           setCatalogMode("live");
