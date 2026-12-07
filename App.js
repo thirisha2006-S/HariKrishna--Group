@@ -182,7 +182,7 @@ export default function App() {
   const navigate = p => { setPage(p); setProduct(null); };
 
   const ProductCard = ({ item }) => (
-    <View style={[s.productCard, { width: desktop ? "23.5%" : width < 540 ? "48%" : "31.5%" }]}>
+    <View style={[s.productCard, { width: desktop ? 268 : width < 540 ? 218 : 238 }]}>
       <Pressable onPress={() => setProduct(item)} style={s.productPhoto}>
         <Image source={{ uri: item.image }} style={s.image} resizeMode="cover" />
         <Text style={s.tag}>{item.tag}</Text>
@@ -202,7 +202,7 @@ export default function App() {
   return (
     <SafeAreaView style={s.safe}>
       <StatusBar barStyle="light-content" backgroundColor="#102A56" />
-      <View style={s.announcement}><Text style={s.announcementText}>HARIKRISHNA GROUP  ·  ANIMAL CARE & FARM SUPPLIES</Text></View>
+      <View style={s.announcement}><Text style={s.announcementText}>THE FARM & ANIMAL CARE COLLECTION  ·  CURATED BY HARIKRISHNA GROUP</Text></View>
       <View style={s.header}>
         <Pressable style={s.brand} onPress={() => navigate("Shop")}>
           <Image source={{ uri: "https://raw.githubusercontent.com/thirisha2006-S/HariKrishna--Group/main/assets/hk-group-logo.svg" }} style={{ width: 50, height: 50, borderRadius: 13 }} resizeMode="contain" />
@@ -223,9 +223,9 @@ export default function App() {
             <Animated.View pointerEvents="none" style={[s.orb, s.orbOne, { transform:[{ translateY: motion.interpolate({ inputRange:[0,1], outputRange:[0,-28] }) }, { scale: motion.interpolate({ inputRange:[0,1], outputRange:[1,1.12] }) }] }]} />
             <Animated.View pointerEvents="none" style={[s.orb, s.orbTwo, { transform:[{ translateY: motion.interpolate({ inputRange:[0,1], outputRange:[0,34] }) }, { scale: motion.interpolate({ inputRange:[0,1], outputRange:[1,0.9] }) }] }]} />
             <View style={s.heroCopy}>
-              <Text style={s.heroKicker}>A BETTER WAY TO CARE</Text>
-              <Text style={s.heroTitle}>Good care starts{ "\n" }with the right essentials.</Text>
-              <Text style={s.heroDescription}>Shop thoughtfully selected supplies for poultry, livestock and the pets who are part of your family.</Text>
+              <Text style={s.heroKicker}>THE HOME OF FARM & ANIMAL CARE</Text>
+              <Text style={s.heroTitle}>Discover the essentials\nfor every farm.</Text>
+              <Text style={s.heroDescription}>A curated destination for poultry, livestock, veterinary essentials and the pets who make a house a home.</Text>
               <Pressable style={s.primaryButton} onPress={() => { setCategory("All"); setSearch(""); navigate("Categories"); }}><Text style={s.primaryButtonText}>Explore the range  →</Text></Pressable>
               <Pressable onPress={() => navigate("Doctor Chat")} style={{marginTop:10,alignSelf:"flex-start",paddingHorizontal:18,paddingVertical:13,borderRadius:12,borderWidth:1.5,borderColor:"#D8B56A",backgroundColor:"#FFF9EC"}}>
                 <Text style={{fontSize:11,fontWeight:"900",color:"#152744"}}>✚  Talk to a Veterinary Doctor  →</Text>
@@ -297,13 +297,13 @@ export default function App() {
             <Text style={s.finderDisclaimer}>Quantities above are the number of product packs or units you choose to request, not calculated feed rations. Confirm pack sizes, animal suitability, availability and pricing with the business before ordering.</Text>
           </View>
           <View style={s.sectionHeader}><View><Text style={s.kicker}>SHOP BY CATEGORY</Text><Text style={s.sectionTitle}>Care for every kind of animal.</Text></View><Pressable onPress={() => navigate("Categories")}><Text style={s.link}>All categories →</Text></Pressable></View>
-          <View style={s.categoryGrid}>{CATEGORIES.slice(1).map(c =>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryRail}>{CATEGORIES.slice(1).map(c =>
             <Pressable key={c.id} onPress={() => { setCategory(c.id); setSearch(""); }} style={s.categoryCard}><Text style={s.categoryIcon}>{c.icon}</Text><Text style={s.categoryName}>{c.id}</Text><Text style={s.categoryNote}>{c.note}</Text><Text style={s.categoryArrow}>↗</Text></Pressable>
-          )}</View>
-          <View style={s.sectionHeader}><View><Text style={s.kicker}>THE COLLECTION</Text><Text style={s.sectionTitle}>Popular care essentials</Text></View><Text style={s.countText}>{products.length} items{catalogMode === "live" ? " · Live catalogue" : catalogMode === "offline" ? " · Preview catalogue" : " · Preview catalogue"}</Text></View>
+          )}</ScrollView>
+          <View style={s.sectionHeader}><View><Text style={s.kicker}>YOUR NEXT FARM ESSENTIALS</Text><Text style={s.sectionTitle}>Popular on Harikrishna</Text></View><Text style={s.countText}>{products.length} items{catalogMode === "live" ? " · Live catalogue" : catalogMode === "offline" ? " · Preview catalogue" : " · Preview catalogue"}</Text></View>
           <View style={s.searchBox}><Text style={s.searchGlyph}>⌕</Text><TextInput value={search} onChangeText={setSearch} placeholder="Search feed, supplements, equipment..." placeholderTextColor="#71809A" style={s.searchInput} /></View>
           <View style={s.filters}>{CATEGORIES.map(c => <Pressable key={c.id} onPress={() => setCategory(c.id)} style={[s.filter, category === c.id && s.filterActive]}><Text style={[s.filterText, category === c.id && s.filterTextActive]}>{c.id}</Text></Pressable>)}</View>
-          <View style={s.products}>{products.map(p => <ProductCard key={p.id} item={p} />)}</View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.products}>{products.map(p => <ProductCard key={p.id} item={p} />)}</ScrollView>
           {products.length === 0 ? <Text style={s.emptyText}>No matching products. Try a different search.</Text> : null}
           <View style={s.infoBanner}><Text style={s.bannerTitle}>Need help choosing?</Text><Text style={s.bannerText}>Contact the team for product availability and bulk enquiries. For animal health concerns, consult a qualified veterinarian.</Text><Pressable onPress={() => navigate("Contact")} style={s.secondaryButton}><Text style={s.secondaryButtonText}>Contact us →</Text></Pressable></View>
         </> : null}
@@ -621,4 +621,80 @@ const s = StyleSheet.create({
   finderNeeds:{flexDirection:"row",flexWrap:"wrap",gap:8},finderSearch:{height:46,flexDirection:"row",alignItems:"center",gap:8,paddingHorizontal:12,borderWidth:1,borderColor:"#E2D6BE",borderRadius:11,backgroundColor:"#FAF7F0"},finderSearchInput:{flex:1,fontSize:11,color:"#152744"},finderClear:{fontSize:10,fontWeight:"900",color:"#8A6A2E"},finderNeed:{borderWidth:1,borderColor:"#E2D6BE",borderRadius:20,paddingHorizontal:14,paddingVertical:10,backgroundColor:"#FFFEFA"},finderNeedActive:{backgroundColor:"#F1E4C7",borderColor:"#9A7738"},finderNeedText:{fontSize:10,color:"#625D53",fontWeight:"800"},finderNeedTextActive:{color:"#152744"},
   finderResultHeader:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:17,marginBottom:11},finderResultCount:{fontSize:11,color:"#827B6D",marginTop:3},finderResults:{gap:9},finderResultCard:{flexDirection:"row",alignItems:"center",gap:11,padding:10,borderWidth:1,borderColor:"#E9E0D0",borderRadius:13,backgroundColor:"#FAF7F0"},finderProductTap:{flex:1,flexDirection:"row",alignItems:"center",gap:11},finderProductImage:{width:64,height:64,borderRadius:9,backgroundColor:"#E9E2D5"},finderProductCopy:{flex:1},finderProductType:{fontSize:8,color:"#8A6A2E",fontWeight:"900",textTransform:"uppercase"},finderProductName:{fontSize:11,color:"#1B2D49",fontWeight:"900",marginTop:4},finderProductPrice:{fontSize:9,color:"#827B6D",marginTop:4},finderAdd:{width:35,height:35,borderRadius:19,backgroundColor:"#D8B56A",alignItems:"center",justifyContent:"center"},finderAddText:{fontSize:19,fontWeight:"900",color:"#152744"},finderEmpty:{fontSize:11,color:"#716B60",backgroundColor:"#F5F1E8",padding:15,borderRadius:11},finderDisclaimer:{fontSize:9,lineHeight:15,color:"#827B6D",marginTop:13},
   footer:{backgroundColor:"#102544",borderRadius:18,marginTop:42,padding:23,gap:11},footerBrand:{fontSize:16,fontWeight:"900",color:"#FFFDF7"},footerTagline:{fontSize:10,color:"#E1D1AB"}
-});;
+
+  /* Cinematic streaming-style storefront skin */
+  safe:{flex:1,backgroundColor:"#070D18"},
+  announcement:{backgroundColor:"#0A1424",paddingVertical:8,paddingHorizontal:22,alignItems:"center",borderBottomWidth:1,borderColor:"#26364D"},
+  announcementText:{color:"#D8B56A",fontSize:9,letterSpacing:1.7,fontWeight:"900"},
+  header:{minHeight:82,backgroundColor:"#070D18",borderBottomWidth:1,borderColor:"#25334A",paddingHorizontal:24,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
+  navText:{fontSize:12,color:"#C6CED9",fontWeight:"700"},navTextSelected:{color:"#E8C779"},
+  bagButton:{backgroundColor:"#D8B56A",paddingHorizontal:18,paddingVertical:12,borderRadius:8},
+  bagText:{color:"#091426",fontWeight:"900",fontSize:11},
+  mobileNav:{flexDirection:"row",justifyContent:"space-around",paddingVertical:13,backgroundColor:"#0C1728",borderBottomWidth:1,borderColor:"#26364D"},
+  mobileNavText:{fontSize:10,color:"#D6DCE5",fontWeight:"800"},
+  content:{width:"100%",maxWidth:1500,alignSelf:"center",paddingHorizontal:desktop?34:18,paddingTop:22,paddingBottom:50},
+  hero:{backgroundColor:"#101D31",borderRadius:20,padding:desktop?38:24,gap:20,overflow:"hidden",position:"relative",borderWidth:1,borderColor:"#35445B",minHeight:desktop?420:undefined},
+  heroDesktop:{flexDirection:"row",padding:44,minHeight:450},
+  heroTitle:{fontSize:desktop?54:36,lineHeight:desktop?61:43,fontWeight:"900",color:"#FFFDF7",letterSpacing:-1.8,marginTop:14,maxWidth:620},
+  heroDescription:{fontSize:14,lineHeight:24,color:"#D3DBE6",maxWidth:480,marginTop:14},
+  heroVisual:{flex:1,minHeight:desktop?340:220,borderRadius:14,overflow:"hidden",borderWidth:1,borderColor:"#A8874C"},
+  heroImage:{width:"100%",height:"100%",minHeight:desktop?340:220},
+  primaryButton:{alignSelf:"flex-start",backgroundColor:"#D8B56A",paddingHorizontal:23,paddingVertical:15,borderRadius:7,marginTop:22},
+  primaryButtonText:{color:"#0B1729",fontWeight:"900",fontSize:11},
+  sectionHeader:{marginTop:38,marginBottom:16,flexDirection:"row",alignItems:"flex-end",justifyContent:"space-between",gap:12},
+  kicker:{fontSize:9,color:"#D8B56A",letterSpacing:1.9,fontWeight:"900"},
+  sectionTitle:{fontSize:25,fontWeight:"900",color:"#F7F4EC",letterSpacing:-.8,marginTop:6},
+  countText:{fontSize:10,color:"#A8B3C3"},
+  categoryRail:{flexDirection:"row",gap:13,paddingBottom:5},
+  categoryCard:{width:190,minHeight:145,backgroundColor:"#121F33",borderWidth:1,borderColor:"#2D3D54",borderRadius:12,padding:17},
+  categoryName:{fontSize:14,fontWeight:"900",color:"#F8F5ED"},
+  categoryNote:{fontSize:10,color:"#AAB4C2",marginTop:5},
+  categoryIcon:{fontSize:27,marginBottom:10,color:"#E2C47C"},
+  searchBox:{height:48,backgroundColor:"#111E30",borderWidth:1,borderColor:"#34445A",borderRadius:8,flexDirection:"row",alignItems:"center",paddingHorizontal:14,gap:8},
+  searchGlyph:{fontSize:22,color:"#D8B56A"},
+  searchInput:{flex:1,fontSize:12,color:"#F6F2E9"},
+  filters:{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:14,marginBottom:17},
+  filter:{borderWidth:1,borderColor:"#34445A",borderRadius:20,paddingHorizontal:14,paddingVertical:9,backgroundColor:"#111E30"},
+  filterActive:{backgroundColor:"#D8B56A",borderColor:"#D8B56A"},
+  filterText:{fontSize:10,color:"#D0D7E0",fontWeight:"800"},
+  filterTextActive:{color:"#091426"},
+  products:{flexDirection:"row",gap:14,paddingBottom:12},
+  productCard:{backgroundColor:"#111E30",borderWidth:1,borderColor:"#2C3B51",borderRadius:11,overflow:"hidden",marginBottom:4},
+  productPhoto:{height:174,backgroundColor:"#1C2A3D"},
+  productBody:{padding:14},
+  productName:{fontSize:13,fontWeight:"900",color:"#F7F4EC",marginTop:7,minHeight:36},
+  rating:{fontSize:8,color:"#AEB8C5",fontWeight:"700",marginTop:7},
+  price:{fontSize:15,color:"#F3D48A",fontWeight:"900"},
+  unit:{fontSize:9,color:"#AAB4C2",marginTop:4},
+  finePrint:{fontSize:8,lineHeight:12,color:"#8F9BAC",marginTop:5},
+  addButton:{backgroundColor:"#D8B56A",paddingHorizontal:11,paddingVertical:9,borderRadius:7,borderWidth:1,borderColor:"#D8B56A"},
+  addText:{color:"#0B1729",fontSize:10,fontWeight:"900"},
+  tag:{position:"absolute",top:10,left:10,backgroundColor:"rgba(7,13,24,.88)",color:"#E8C779",fontSize:8,fontWeight:"900",paddingHorizontal:10,paddingVertical:6,borderRadius:5,overflow:"hidden"},
+  benefits:{paddingVertical:21,borderBottomWidth:1,borderColor:"#25334A",flexDirection:"row",justifyContent:"space-around",flexWrap:"wrap",gap:18},
+  benefitText:{fontSize:11,color:"#F2EEE5",fontWeight:"900"},
+  benefitDetail:{fontSize:9,color:"#A8B3C3",marginTop:3},
+  plannerPanel:{backgroundColor:"#101D31",borderWidth:1,borderColor:"#35445B",borderRadius:16,padding:22,marginTop:24},
+  plannerTitle:{fontSize:23,fontWeight:"900",color:"#F7F4EC",marginTop:5},
+  plannerDescription:{fontSize:11,lineHeight:18,color:"#B7C1CE",marginTop:5,maxWidth:650},
+  finderLabel:{fontSize:9,letterSpacing:1.3,fontWeight:"900",color:"#D8B56A",marginTop:16,marginBottom:11},
+  plannerAnimal:{paddingHorizontal:10,paddingVertical:9,borderRadius:18,borderWidth:1,borderColor:"#3A4A60",backgroundColor:"#17263B"},
+  plannerAnimalText:{fontSize:9,fontWeight:"800",color:"#D6DDE6"},
+  plannerAnimalActive:{backgroundColor:"#D8B56A",borderColor:"#D8B56A"},
+  plannerAnimalTextActive:{color:"#091426"},
+  plannerInput:{height:39,borderWidth:1,borderColor:"#3A4A60",borderRadius:8,backgroundColor:"#0C1728",paddingHorizontal:12,fontSize:12,color:"#F6F2E9"},
+  plannerProductRow:{flexDirection:"row",alignItems:"center",gap:10,padding:10,backgroundColor:"#17263B",borderWidth:1,borderColor:"#34445A",borderRadius:10,marginBottom:8},
+  plannerProductName:{fontSize:10,fontWeight:"900",color:"#F7F4EC"},
+  plannerProductType:{fontSize:8,color:"#AAB4C2",marginTop:4},
+  plannerSummary:{flexDirection:"row",alignItems:"center",gap:12,backgroundColor:"#071222",padding:15,borderRadius:10,marginTop:12,borderWidth:1,borderColor:"#D8B56A"},
+  plannerSummaryTitle:{fontSize:12,fontWeight:"900",color:"#FFFDF7"},
+  plannerSummaryText:{fontSize:9,color:"#D6C59F",marginTop:4},
+  plannerBuildButton:{backgroundColor:"#D8B56A",paddingHorizontal:14,paddingVertical:12,borderRadius:7},
+  plannerBuildText:{fontSize:9,fontWeight:"900",color:"#0B1729"},
+  finderDisclaimer:{fontSize:9,lineHeight:15,color:"#9CA8B8",marginTop:13},
+  infoBanner:{backgroundColor:"#101D31",borderWidth:1,borderColor:"#35445B",borderRadius:14,padding:23,marginTop:36},
+  bannerTitle:{fontSize:20,fontWeight:"900",color:"#F7F4EC"},
+  bannerText:{fontSize:12,lineHeight:20,color:"#B7C1CE",marginTop:8,maxWidth:680},
+  footer:{backgroundColor:"#050B14",borderRadius:14,marginTop:42,padding:23,gap:11,borderWidth:1,borderColor:"#26364D"},
+  footerBrand:{fontSize:16,fontWeight:"900",color:"#FFFDF7"},
+  footerTagline:{fontSize:10,color:"#D6C59F"}
+\n});;
