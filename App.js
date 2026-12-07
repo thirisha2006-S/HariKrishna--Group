@@ -220,12 +220,12 @@ export default function App() {
 
       <ScrollView contentContainerStyle={[s.content, phone && s.phoneContent]} showsVerticalScrollIndicator={false}>
         {page === "Shop" && !product ? <>
-          <View style={[s.hero, desktop && s.heroDesktop]}>
+          <View style={[s.hero, desktop && s.heroDesktop, phone && s.phoneHero]}>
             <Animated.View pointerEvents="none" style={[s.orb, s.orbOne, { transform:[{ translateY: motion.interpolate({ inputRange:[0,1], outputRange:[0,-28] }) }, { scale: motion.interpolate({ inputRange:[0,1], outputRange:[1,1.12] }) }] }]} />
             <Animated.View pointerEvents="none" style={[s.orb, s.orbTwo, { transform:[{ translateY: motion.interpolate({ inputRange:[0,1], outputRange:[0,34] }) }, { scale: motion.interpolate({ inputRange:[0,1], outputRange:[1,0.9] }) }] }]} />
             <View style={s.heroCopy}>
               <Text style={s.heroKicker}>THE HOME OF FARM & ANIMAL CARE</Text>
-              <Text style={s.heroTitle}>Discover the essentials\nfor every farm.</Text>
+              <Text style={[s.heroTitle, phone && s.phoneHeroTitle]}>Discover the essentials\nfor every farm.</Text>
               <Text style={s.heroDescription}>A curated destination for poultry, livestock, veterinary essentials and the pets who make a house a home.</Text>
               <Pressable style={s.primaryButton} onPress={() => { setCategory("All"); setSearch(""); navigate("Categories"); }}><Text style={s.primaryButtonText}>Explore the range  →</Text></Pressable>
               <Pressable onPress={() => navigate("Doctor Chat")} style={{marginTop:10,alignSelf:"flex-start",paddingHorizontal:18,paddingVertical:13,borderRadius:12,borderWidth:1.5,borderColor:"#D8B56A",backgroundColor:"#17263B"}}>
@@ -242,7 +242,7 @@ export default function App() {
                 ))}
               </View>
             </View>
-            <View style={s.heroVisual}><Image source={{ uri: "https://www.hindustanengineering.in/__l5e/assets-v1/f691a5fd-fad9-469a-838c-8cc6b8d81ff8/animal-feed-hero.jpg" }} style={s.heroImage} resizeMode="cover" /></View>
+            <View style={[s.heroVisual, phone && s.phoneHeroVisual]}><Image source={{ uri: "https://www.hindustanengineering.in/__l5e/assets-v1/f691a5fd-fad9-469a-838c-8cc6b8d81ff8/animal-feed-hero.jpg" }} style={s.heroImage} resizeMode="cover" /></View>
           </View>
           <View style={s.benefits}>
             {[
@@ -256,8 +256,8 @@ export default function App() {
               </View>
             )}
           </View>
-          <View style={s.plannerPanel}>
-            <View style={s.plannerHeading}>
+          <View style={[s.plannerPanel, phone && s.phonePlannerPanel]}>
+            <View style={[s.plannerHeading, phone && s.phonePlannerHeading]}>
               <View style={s.plannerIcon}><Text style={s.plannerIconText}>✦</Text></View>
               <View style={{flex:1}}>
                 <Text style={s.plannerEyebrow}>PLAN YOUR NEXT FARM ORDER</Text>
@@ -265,8 +265,8 @@ export default function App() {
                 <Text style={s.plannerDescription}>Choose the animal group, set your farm size and select the products you want to request.</Text>
               </View>
             </View>
-            <View style={s.plannerMeta}>
-              <View style={s.plannerMetaField}>
+            <View style={[s.plannerMeta, phone && s.phonePlannerMeta]}>
+              <View style={[s.plannerMetaField, phone && s.phonePlannerMetaField]}>
                 <Text style={s.finderLabel}>ANIMAL GROUP</Text>
                 <View style={s.plannerAnimalRow}>
                   {ANIMAL_OPTIONS.map(option => <Pressable key={option.id} onPress={() => { setFinderAnimal(option.id); setPlannerQuantities({}); }} style={[s.plannerAnimal, finderAnimal === option.id && s.plannerAnimalActive]}><Text style={[s.plannerAnimalText, finderAnimal === option.id && s.plannerAnimalTextActive]}>{option.icon} {option.id}</Text></Pressable>)}
@@ -291,9 +291,9 @@ export default function App() {
                 <Pressable onPress={() => setPlannerQuantity(item.id, (plannerQuantities[item.id] || 0) + 1)} style={s.plannerStepButton}><Text style={s.plannerStepText}>＋</Text></Pressable>
               </View>
             </View>) : <Text style={s.finderEmpty}>No products are listed for this animal group yet.</Text>}
-            <View style={s.plannerSummary}>
+            <View style={[s.plannerSummary, phone && s.phonePlannerSummary]}>
               <View style={{flex:1}}><Text style={s.plannerSummaryTitle}>Your farm order draft</Text><Text style={s.plannerSummaryText}>{farmSize || "0"} animals · {purchaseCycle.toLowerCase()} · {plannerSelected.length} product types</Text></View>
-              <Pressable disabled={!plannerSelected.length || !Number(farmSize)} onPress={() => { setCart(old => { const next = {...old}; plannerSelected.forEach(item => { next[item.id] = (next[item.id] || 0) + plannerQuantities[item.id]; }); return next; }); navigate("Cart"); }} style={[s.plannerBuildButton, (!plannerSelected.length || !Number(farmSize)) && {opacity:.45}]}><Text style={s.plannerBuildText}>Add list to bag →</Text></Pressable>
+              <Pressable disabled={!plannerSelected.length || !Number(farmSize)} onPress={() => { setCart(old => { const next = {...old}; plannerSelected.forEach(item => { next[item.id] = (next[item.id] || 0) + plannerQuantities[item.id]; }); return next; }); navigate("Cart"); }} style={[s.plannerBuildButton, phone && s.phonePlannerBuildButton, (!plannerSelected.length || !Number(farmSize)) && {opacity:.45}]}><Text style={s.plannerBuildText}>Add list to bag →</Text></Pressable>
             </View>
             <Text style={s.finderDisclaimer}>Quantities above are the number of product packs or units you choose to request, not calculated feed rations. Confirm pack sizes, animal suitability, availability and pricing with the business before ordering.</Text>
           </View>
