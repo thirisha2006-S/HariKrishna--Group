@@ -81,9 +81,9 @@ export default function App() {
       <View style={s.productBody}>
         <Text style={s.kicker}>{item.category.toUpperCase()} · {item.type.toUpperCase()}</Text>
         <Pressable onPress={() => setProduct(item)}><Text style={s.productName}>{item.name}</Text></Pressable>
-        <Text style={s.rating}>★ {item.rating} <Text style={s.muted}>· Sample listing</Text></Text>
+        <Text style={s.rating}>Illustrative catalogue item</Text>
         <View style={s.priceRow}>
-          <View><Text style={s.price}>{money(item.price)}</Text><Text style={s.unit}>{item.unit}</Text></View>
+          <View><Text style={s.price}>Price on request</Text><Text style={s.unit}>{item.unit}</Text></View>
           <Pressable onPress={() => add(item.id)} style={s.addButton}><Text style={s.addText}>＋ Add</Text></Pressable>
         </View>
       </View>
@@ -93,7 +93,7 @@ export default function App() {
   return (
     <SafeAreaView style={s.safe}>
       <StatusBar barStyle="dark-content" backgroundColor="#fbfaf7" />
-      <View style={s.announcement}><Text style={s.announcementText}>ANIMAL CARE · FARM SUPPLIES · EVERYDAY ESSENTIALS</Text></View>
+      <View style={s.announcement}><Text style={s.announcementText}>CLIENT PREVIEW · PRODUCT RANGE AND PRICES SUBJECT TO OWNER CONFIRMATION</Text></View>
       <View style={s.header}>
         <Pressable style={s.brand} onPress={() => navigate("Shop")}>
           <View style={s.logo}><Text style={s.logoText}>HK</Text></View>
@@ -149,7 +149,7 @@ export default function App() {
           {cartItems.length === 0 ? <View style={s.emptyCart}><Text style={s.emptyIcon}>🛍️</Text><Text style={s.sectionTitle}>Your bag is empty</Text><Text style={s.pageIntro}>Discover useful essentials for your animals.</Text><Pressable style={s.primaryButton} onPress={() => navigate("Shop")}><Text style={s.primaryButtonText}>Continue shopping →</Text></Pressable></View> :
             <View style={[s.cartLayout, desktop && s.cartDesktop]}>
               <View style={s.cartList}>{cartItems.map(p => <View key={p.id} style={s.cartItem}><Image source={{ uri: p.image }} style={s.cartImage} /><View style={s.cartItemInfo}><Text style={s.productName}>{p.name}</Text><Text style={s.unit}>{p.unit}</Text><Text style={s.price}>{money(p.price)}</Text></View><View style={s.quantity}><Pressable onPress={() => quantity(p.id,-1)} style={s.qtyButton}><Text>−</Text></Pressable><Text style={s.qtyValue}>{cart[p.id]}</Text><Pressable onPress={() => quantity(p.id,1)} style={s.qtyButton}><Text>＋</Text></Pressable></View></View>)}</View>
-              <View style={s.summary}><Text style={s.summaryTitle}>Order summary</Text><View style={s.summaryLine}><Text style={s.muted}>Subtotal</Text><Text style={s.summaryValue}>{money(total)}</Text></View><View style={s.summaryLine}><Text style={s.muted}>Delivery</Text><Text style={s.summaryValue}>To be confirmed</Text></View><View style={s.rule} /><View style={s.summaryLine}><Text style={s.summaryTotal}>Total</Text><Text style={s.summaryTotal}>{money(total)}</Text></View>
+              <View style={s.summary}><Text style={s.summaryTitle}>Order summary</Text><View style={s.summaryLine}><Text style={s.muted}>Product subtotal</Text><Text style={s.summaryValue}>To be confirmed</Text></View><View style={s.summaryLine}><Text style={s.muted}>Delivery charges</Text><Text style={s.summaryValue}>To be confirmed</Text></View><View style={s.rule} /><View style={s.summaryLine}><Text style={s.summaryTotal}>Final total</Text><Text style={s.summaryTotal}>To be confirmed</Text></View>
                 <Text style={s.fieldLabel}>NAME</Text><TextInput value={name} onChangeText={setName} placeholder="Your name" style={s.field} />
                 <Text style={s.fieldLabel}>MOBILE NUMBER</Text><TextInput value={phone} onChangeText={setPhone} placeholder="10-digit number" keyboardType="phone-pad" maxLength={10} style={s.field} />
                 {API_BASE ? <><Text style={s.fieldLabel}>DELIVERY ADDRESS</Text><TextInput value={address} onChangeText={setAddress} placeholder="Full address with area and pincode" multiline style={[s.field,{minHeight:76,textAlignVertical:"top"}]} /></> : null}
@@ -175,11 +175,11 @@ export default function App() {
         {page === "Contact" && !product ? <>
           <Text style={s.kicker}>WE'RE HERE TO HELP</Text><Text style={s.pageTitle}>Contact Hare Krishna Group</Text><Text style={s.pageIntro}>For product questions, availability and bulk enquiries, reach out to the business team.</Text>
           <View style={s.contactCard}><Text style={s.contactIcon}>✉</Text><Text style={s.contactTitle}>Product enquiries</Text><Text style={s.bannerText}>Ask about product specifications, pack sizes, availability and bulk requirements.</Text><Text style={s.contactPlaceholder}>Business email and phone number to be added by the owner.</Text></View>
-          <View style={s.contactCard}><Text style={s.contactIcon}>⌂</Text><Text style={s.contactTitle}>Business details</Text><Text style={s.bannerText}>Hare Krishna Group · Animal Care & Farm Supplies</Text><Text style={s.contactPlaceholder}>Address and business hours to be confirmed.</Text></View>
+          <View style={s.contactCard}><Text style={s.contactIcon}>⌂</Text><Text style={s.contactTitle}>Business details</Text><Text style={s.bannerText}>Hare Krishna Group · Animal Care & Farm Supplies</Text><Text style={s.contactPlaceholder}>Principal business location: Palamaner, Chittoor, Andhra Pradesh – 517408.</Text><Text style={s.contactPlaceholder}>Trade name: PALAMANER HARIKRISHNA GROUP.</Text></View>
           <View style={s.infoBanner}><Text style={s.bannerTitle}>Important</Text><Text style={s.bannerText}>This store helps customers discover products. It does not provide veterinary diagnosis or replace professional advice.</Text></View>
         </> : null}
 
-        {product ? <View style={[s.detail, desktop && s.detailDesktop]}><Image source={{ uri: product.image }} style={s.detailImage} resizeMode="cover" /><View style={s.detailInfo}><Pressable onPress={() => setProduct(null)}><Text style={s.link}>← Back to products</Text></Pressable><Text style={[s.kicker,{marginTop:24}]}>{product.category.toUpperCase()} · {product.type.toUpperCase()}</Text><Text style={s.detailTitle}>{product.name}</Text><Text style={s.rating}>★ {product.rating} <Text style={s.muted}>· Sample catalogue item</Text></Text><Text style={s.detailPrice}>{money(product.price)}</Text><Text style={s.unit}>{product.unit}</Text><Text style={s.detailDescription}>{product.description}</Text><Pressable style={s.primaryFull} onPress={() => { add(product.id); setProduct(null); navigate("Cart"); }}><Text style={s.primaryButtonText}>Add to bag →</Text></Pressable><Text style={s.finePrint}>Sample catalogue content. Confirm all details with the business before launch.</Text></View></View> : null}
+        {product ? <View style={[s.detail, desktop && s.detailDesktop]}><Image source={{ uri: product.image }} style={s.detailImage} resizeMode="cover" /><View style={s.detailInfo}><Pressable onPress={() => setProduct(null)}><Text style={s.link}>← Back to products</Text></Pressable><Text style={[s.kicker,{marginTop:24}]}>{product.category.toUpperCase()} · {product.type.toUpperCase()}</Text><Text style={s.detailTitle}>{product.name}</Text><Text style={s.rating}>Illustrative catalogue item</Text><Text style={s.detailPrice}>Price on request</Text><Text style={s.unit}>{product.unit}</Text><Text style={s.detailDescription}>{product.description}</Text><Pressable style={s.primaryFull} onPress={() => { add(product.id); setProduct(null); navigate("Cart"); }}><Text style={s.primaryButtonText}>Add to bag →</Text></Pressable><Text style={s.finePrint}>Sample catalogue content. Confirm all details with the business before launch.</Text></View></View> : null}
 
         <View style={s.footer}><View><Text style={s.footerBrand}>Hare Krishna Group</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View><Text style={s.footerTagline}>Care for every creature. Support for every caretaker.</Text><Text style={s.finePrint}>© {new Date().getFullYear()} Hare Krishna Group · Storefront preview</Text></View>
       </ScrollView>
