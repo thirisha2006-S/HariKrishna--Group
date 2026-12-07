@@ -205,7 +205,7 @@ export default function App() {
       <View style={s.announcement}><Text style={s.announcementText}>THE FARM & ANIMAL CARE COLLECTION  ·  CURATED BY PALAMANER PALAMANER HARIKRISHNA GROUP</Text></View>
       <View style={s.header}>
         <Pressable style={s.brand} onPress={() => navigate("Shop")}>
-          <Image source={{ uri: "https://raw.githubusercontent.com/thirisha2006-S/HariKrishna--Group/main/assets/hk-group-logo.svg" }} style={{ width: 50, height: 50, borderRadius: 13 }} resizeMode="contain" />
+          <Image source={{ uri: "https://raw.githubusercontent.com/thirisha2006-S/HariKrishna--Group/main/assets/hk-group-logo.svg?v=palamaner" }} style={{ width: 50, height: 50, borderRadius: 13 }} resizeMode="contain" />
           <View><Text style={s.brandName}>PALAMANER PALAMANER HARIKRISHNA GROUP</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View>
         </Pressable>
         {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Bulk Deals", "Doctor Chat", "Categories", "Cart", "Contact"].map(x =>
