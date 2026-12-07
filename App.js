@@ -189,7 +189,7 @@ export default function App() {
         <Image source={{ uri: item.image }} style={s.image} resizeMode="cover" />
         <Text style={s.tag}>{item.tag}</Text>
       </Pressable>
-      <View style={s.productBody}>
+      <View style={[s.productBody, isPhone && s.phoneProductBody]}>
         <Text style={s.kicker}>{item.category.toUpperCase()} · {item.type.toUpperCase()}</Text>
         <Pressable onPress={() => setProduct(item)}><Text style={s.productName}>{item.name}</Text></Pressable>
         <Text style={s.rating}>Online market benchmark · indicative, not a confirmed PALAMANER HARIKRISHNA GROUP selling price</Text>
@@ -414,7 +414,7 @@ export default function App() {
             <Text style={s.kicker}>BUYER WORKSPACE</Text><Text style={{fontSize:22,fontWeight:"900",color:"#F7F4EC",marginTop:6}}>Create a bulk requirement</Text>
             <Text style={{fontSize:10,lineHeight:17,color:"#AAB4C2",marginTop:5}}>Create a buying request with the details suppliers need to prepare a useful quotation. Your draft stays in this browser session and is not published or sent.</Text>
             <Text style={s.fieldLabel}>WHAT DO YOU NEED?</Text>
-            <TextInput value={hubTenderTitle} onChangeText={setHubTenderTitle} placeholder="e.g. Layer feed for a poultry farm" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]}/>
+            <TextInput value={hubTenderTitle} onChangeText={setHubTenderTitle} placeholder="e.g. Layer feed for a poultry farm" style={[s.field, isPhone && s.phoneFormField]}/>
             <Text style={s.fieldLabel}>PRODUCT CATEGORY</Text>
             <View style={{flexDirection:"row",flexWrap:"wrap",gap:7}}>
               {CATEGORIES.slice(1).map(c=><Pressable key={c.id} onPress={()=>setHubTenderCategory(c.id)} style={{paddingHorizontal:11,paddingVertical:9,borderRadius:18,backgroundColor:hubTenderCategory===c.id?"#F7F4EC":"#17263B",borderWidth:1,borderColor:hubTenderCategory===c.id?"#F7F4EC":"#34445A"}}><Text style={{fontSize:9,fontWeight:"800",color:hubTenderCategory===c.id?"#F1D99E":"#C0CAD6"}}>{c.id}</Text></Pressable>)}
@@ -537,8 +537,8 @@ export default function App() {
         {page === "Cart" && !product ? <>
           <Text style={s.kicker}>YOUR SELECTION</Text><Text style={[s.pageTitle, isPhone && s.phonePageTitle]}>Shopping bag</Text>
           {cartItems.length === 0 ? <View style={s.emptyCart}><Text style={s.emptyIcon}>🛍️</Text><Text style={[s.sectionTitle, isPhone && s.phoneSectionTitle]}>Your bag is empty</Text><Text style={[s.pageIntro, isPhone && s.phonePageIntro]}>Discover useful essentials for your animals.</Text><Pressable style={s.primaryButton} onPress={() => navigate("Shop")}><Text style={s.primaryButtonText}>Continue shopping →</Text></Pressable></View> :
-            <View style={[s.cartLayout, desktop && s.cartDesktop]}>
-              <View style={s.cartList}>{cartItems.map(p => <View key={p.id} style={s.cartItem}><Image source={{ uri: p.image }} style={[s.cartImage, isPhone && s.phoneCartImage]} /><View style={s.cartItemInfo}><Text style={s.productName}>{p.name}</Text><Text style={s.unit}>{p.unit}</Text><Text style={s.price}>{money(p.price)} each</Text><Text style={s.finePrint}>Indicative online benchmark</Text></View><View style={s.quantity}><Pressable onPress={() => quantity(p.id,-1)} style={s.qtyButton}><Text>−</Text></Pressable><Text style={s.qtyValue}>{cart[p.id]}</Text><Pressable onPress={() => quantity(p.id,1)} style={s.qtyButton}><Text>＋</Text></Pressable></View></View>)}</View>
+            <View style={[s.cartLayout, desktop && s.cartDesktop, isPhone && s.phoneCartLayout]}>
+              <View style={s.cartList}>{cartItems.map(p => <View key={p.id} style={[s.cartItem, isPhone && s.phoneCartItem]}><Image source={{ uri: p.image }} style={[s.cartImage, isPhone && s.phoneCartImage]} /><View style={s.cartItemInfo}><Text style={s.productName}>{p.name}</Text><Text style={s.unit}>{p.unit}</Text><Text style={s.price}>{money(p.price)} each</Text><Text style={s.finePrint}>Indicative online benchmark</Text></View><View style={s.quantity}><Pressable onPress={() => quantity(p.id,-1)} style={s.qtyButton}><Text>−</Text></Pressable><Text style={s.qtyValue}>{cart[p.id]}</Text><Pressable onPress={() => quantity(p.id,1)} style={s.qtyButton}><Text>＋</Text></Pressable></View></View>)}</View>
               <View style={[s.summary, isPhone && s.phoneSummary]}><Text style={s.summaryTitle}>Order summary</Text><View style={s.summaryLine}><Text style={s.muted}>Product subtotal</Text><Text style={s.summaryValue}>To be confirmed</Text></View><View style={s.summaryLine}><Text style={s.muted}>Delivery charges</Text><Text style={s.summaryValue}>To be confirmed</Text></View><View style={s.rule} /><View style={s.summaryLine}><Text style={s.summaryTotal}>Final total</Text><Text style={s.summaryTotal}>To be confirmed</Text></View>
                 <Text style={s.fieldLabel}>NAME</Text><TextInput value={name} onChangeText={setName} placeholder="Your name" style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]} />
                 <Text style={s.fieldLabel}>MOBILE NUMBER</Text><TextInput value={phone} onChangeText={setPhone} placeholder="10-digit number" keyboardType="phone-pad" maxLength={10} style={[s.field, isPhone && s.phoneFormField, isPhone && s.phoneFormField]} />
@@ -570,7 +570,7 @@ export default function App() {
           <View style={[s.infoBanner, isPhone && s.phoneInfoBanner]}><Text style={s.bannerTitle}>Important</Text><Text style={s.bannerText}>This store helps customers discover products. It does not provide veterinary diagnosis or replace professional advice.</Text></View>
         </> : null}
 
-        {product ? <View style={[s.detail, desktop && s.detailDesktop]}><Image source={{ uri: product.image }} style={[s.detailImage, isPhone && s.phoneDetailImage]} resizeMode="cover" /><View style={s.detailInfo}><Pressable onPress={() => setProduct(null)}><Text style={s.link}>← Back to products</Text></Pressable><Text style={[s.kicker,{marginTop:24}]}>{product.category.toUpperCase()} · {product.type.toUpperCase()}</Text><Text style={s.detailTitle}>{product.name}</Text><Text style={s.rating}>Illustrative catalogue item</Text><Text style={s.detailPrice}>{money(product.price)}</Text><Text style={s.unit}>{product.unit}</Text><Text style={s.finePrint}>Indicative online benchmark · not the confirmed PALAMANER HARIKRISHNA GROUP price</Text><Text style={s.detailDescription}>{product.description}</Text><Pressable style={[s.primaryFull, isPhone && s.phonePrimaryButton]} onPress={() => { add(product.id); setProduct(null); navigate("Cart"); }}><Text style={s.primaryButtonText}>Add to bag →</Text></Pressable><Text style={s.finePrint}>Reference product photo and information: {product.imageSource}. This is not confirmation of stock or brand affiliation. Obtain supplier permission and replace with owner-approved product photos before commercial launch.</Text></View></View> : null}
+        {product ? <View style={[s.detail, desktop && s.detailDesktop]}><Image source={{ uri: product.image }} style={[s.detailImage, isPhone && s.phoneDetailImage]} resizeMode="cover" /><View style={s.detailInfo}><Pressable onPress={() => setProduct(null)}><Text style={s.link}>← Back to products</Text></Pressable><Text style={[s.kicker,{marginTop:24}]}>{product.category.toUpperCase()} · {product.type.toUpperCase()}</Text><Text style={[s.detailTitle, isPhone && s.phoneDetailTitle]}>{product.name}</Text><Text style={s.rating}>Illustrative catalogue item</Text><Text style={s.detailPrice}>{money(product.price)}</Text><Text style={s.unit}>{product.unit}</Text><Text style={s.finePrint}>Indicative online benchmark · not the confirmed PALAMANER HARIKRISHNA GROUP price</Text><Text style={s.detailDescription}>{product.description}</Text><Pressable style={[s.primaryFull, isPhone && s.phonePrimaryButton]} onPress={() => { add(product.id); setProduct(null); navigate("Cart"); }}><Text style={s.primaryButtonText}>Add to bag →</Text></Pressable><Text style={s.finePrint}>Reference product photo and information: {product.imageSource}. This is not confirmation of stock or brand affiliation. Obtain supplier permission and replace with owner-approved product photos before commercial launch.</Text></View></View> : null}
 
         <View style={[s.footer, isPhone && s.phoneFooter]}><View><Text style={s.footerBrand}>PALAMANER HARIKRISHNA GROUP</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View><Text style={s.footerTagline}>Care for every creature. Support for every caretaker.</Text><Text style={s.finePrint}>© {new Date().getFullYear()} PALAMANER HARIKRISHNA GROUP · Storefront preview</Text></View>
       </ScrollView>
@@ -796,7 +796,7 @@ const s = StyleSheet.create({
   phonePlannerProductRow:{alignItems:"center",gap:7,padding:8},
   phoneCartLayout:{gap:12},
 
-  phoneSectionHeader:{marginTop:27,marginBottom:12,alignItems:"flex-start"},
+
   phonePlannerPanel:{padding:15,borderRadius:15,marginTop:18},
   phonePlannerHeading:{alignItems:"flex-start",gap:10},
   phonePlannerTitle:{fontSize:20,lineHeight:25},
@@ -812,6 +812,7 @@ const s = StyleSheet.create({
   phoneCartImage:{width:66,height:66},
   phoneSummary:{maxWidth:undefined},
   phoneDetailImage:{height:245,maxWidth:undefined},
+  phoneDetailTitle:{fontSize:25,lineHeight:31},
   phonePageTitle:{fontSize:28,lineHeight:34},
   phoneFormField:{fontSize:16,minHeight:46},
   phonePrimaryButton:{alignSelf:"stretch",alignItems:"center"},
