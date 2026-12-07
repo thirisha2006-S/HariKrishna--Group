@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Harikrishna Group",
-    "slug": "harikrishna-group",
+    "name": "PALAMANER HARIKRISHNA GROUP",
+    "slug": "palamaner-harikrishna-group",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -14,8 +14,8 @@
     },
     "web": {
       "bundler": "metro",
-      "name": "Harikrishna Group",
-      "shortName": "Harikrishna",
+      "name": "PALAMANER HARIKRISHNA GROUP",
+      "shortName": "PALAMANER HK",
       "themeColor": "#102A56",
       "backgroundColor": "#F4F7FC"
     }
