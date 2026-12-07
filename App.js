@@ -88,8 +88,6 @@ export default function App() {
   const [catalog, setCatalog] = useState(PRODUCTS);
   const [catalogMode, setCatalogMode] = useState("sample");
   const [finderAnimal, setFinderAnimal] = useState("Poultry");
-  const [finderNeed, setFinderNeed] = useState("All essentials");
-  const [finderQuery, setFinderQuery] = useState("");
   const [farmSize, setFarmSize] = useState("100");
   const [purchaseCycle, setPurchaseCycle] = useState("Weekly");
   const [plannerQuantities, setPlannerQuantities] = useState({});
@@ -124,15 +122,6 @@ export default function App() {
     (category === "All" || p.category === category) &&
     (p.name + " " + p.category + " " + p.type).toLowerCase().includes(search.toLowerCase())
   ), [catalog, category, search]);
-  const selectedNeed = CARE_NEEDS.find(n => n.id === finderNeed) || CARE_NEEDS[0];
-  const finderProducts = catalog.filter(p => {
-    const animalMatch = p.category === finderAnimal || p.category === "Veterinary Supplies";
-    const searchable = (p.name + " " + p.type + " " + p.description + " " + p.category).toLowerCase();
-    const needMatch = !selectedNeed.terms.length || selectedNeed.terms.some(term => searchable.includes(term));
-    const queryTerms = finderQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const queryMatch = !queryTerms.length || queryTerms.some(term => searchable.includes(term));
-    return animalMatch && needMatch && queryMatch;
-  }).slice(0, 4);
   const cartItems = catalog.filter(p => (cart[p.id] || 0) > 0);
   const cartCount = cartItems.reduce((n, p) => n + cart[p.id], 0);
   const plannerProducts = catalog.filter(p => p.category === finderAnimal || p.category === "Veterinary Supplies").slice(0, 8);
@@ -217,36 +206,6 @@ export default function App() {
                 <View><Text style={s.benefitText}>{item.title}</Text><Text style={s.benefitDetail}>{item.detail}</Text></View>
               </View>
             )}
-          </View>
-          <View style={s.finderPanel}>
-            <View style={s.finderIntro}>
-              <Text style={s.finderEyebrow}>A LITTLE HELP FINDING THE RIGHT THING</Text>
-              <Text style={s.finderTitle}>Find care essentials for your animals.</Text>
-              <Text style={s.finderDescription}>Choose who you care for and what you need. We’ll narrow down the catalogue.</Text>
-            </View>
-            <Text style={s.finderLabel}>1. WHO ARE YOU CARING FOR?</Text>
-            <View style={s.finderChoices}>
-              {ANIMAL_OPTIONS.map(option => <Pressable key={option.id} onPress={() => setFinderAnimal(option.id)} style={[s.finderChoice, finderAnimal === option.id && s.finderChoiceActive]}>
-                <Text style={s.finderChoiceIcon}>{option.icon}</Text>
-                <View style={s.finderChoiceCopy}><Text style={[s.finderChoiceName, finderAnimal === option.id && s.finderChoiceNameActive]}>{option.id}</Text><Text style={[s.finderChoiceDetail, finderAnimal === option.id && s.finderChoiceDetailActive]}>{option.detail}</Text></View>
-                {finderAnimal === option.id ? <Text style={s.finderTick}>✓</Text> : null}
-              </Pressable>)}
-            </View>
-            <Text style={s.finderLabel}>2. WHAT DO YOU NEED?</Text>
-            <View style={s.finderNeeds}>
-              {CARE_NEEDS.map(need => <Pressable key={need.id} onPress={() => setFinderNeed(need.id)} style={[s.finderNeed, finderNeed === need.id && s.finderNeedActive]}><Text style={[s.finderNeedText, finderNeed === need.id && s.finderNeedTextActive]}>{need.icon}  {need.id}</Text></Pressable>)}
-            </View>
-            <Text style={s.finderLabel}>3. ANYTHING SPECIFIC? (OPTIONAL)</Text>
-            <View style={s.finderSearch}><Text style={s.searchGlyph}>⌕</Text><TextInput value={finderQuery} onChangeText={setFinderQuery} placeholder="Try chick feed, waterer, grooming..." placeholderTextColor="#948B7B" style={s.finderSearchInput}/><Pressable onPress={() => setFinderQuery("")}><Text style={s.finderClear}>Clear</Text></Pressable></View>
-            <View style={s.finderResultHeader}><View><Text style={s.finderLabel}>YOUR MATCHED PRODUCTS</Text><Text style={s.finderResultCount}>{finderProducts.length} suggestions to explore</Text></View><Pressable onPress={() => { setCategory(finderAnimal); setSearch(""); }}><Text style={s.link}>View all →</Text></Pressable></View>
-            {finderProducts.length ? <View style={s.finderResults}>{finderProducts.map(item => <View key={item.id} style={s.finderResultCard}>
-              <Pressable onPress={() => setProduct(item)} style={s.finderProductTap}>
-                <Image source={{uri:item.image}} style={s.finderProductImage} resizeMode="cover"/>
-                <View style={s.finderProductCopy}><Text style={s.finderProductType}>{item.type}</Text><Text style={s.finderProductName}>{item.name}</Text><Text style={s.finderProductPrice}>Price on request · View details</Text></View>
-              </Pressable>
-              <Pressable onPress={() => add(item.id)} style={s.finderAdd}><Text style={s.finderAddText}>＋</Text></Pressable>
-            </View>)}</View> : <Text style={s.finderEmpty}>No exact matches in this preview catalogue. Browse all {finderAnimal.toLowerCase()} products or contact the team for help.</Text>}
-            <Text style={s.finderDisclaimer}>This is a catalogue-matching helper, not an AI diagnosis tool. Suggestions are based on product categories and descriptions. Confirm suitability with the label or a qualified veterinarian.</Text>
           </View>
           <View style={s.plannerPanel}>
             <View style={s.plannerHeading}>
