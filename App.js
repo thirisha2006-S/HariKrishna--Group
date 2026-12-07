@@ -90,6 +90,9 @@ export default function App() {
   const [finderAnimal, setFinderAnimal] = useState("Poultry");
   const [finderNeed, setFinderNeed] = useState("All essentials");
   const [finderQuery, setFinderQuery] = useState("");
+  const [farmSize, setFarmSize] = useState("100");
+  const [purchaseCycle, setPurchaseCycle] = useState("Weekly");
+  const [plannerQuantities, setPlannerQuantities] = useState({});
   const [sendingOrder, setSendingOrder] = useState(false);
   const motion = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -132,6 +135,9 @@ export default function App() {
   }).slice(0, 4);
   const cartItems = catalog.filter(p => (cart[p.id] || 0) > 0);
   const cartCount = cartItems.reduce((n, p) => n + cart[p.id], 0);
+  const plannerProducts = catalog.filter(p => p.category === finderAnimal || p.category === "Veterinary Supplies").slice(0, 8);
+  const plannerSelected = plannerProducts.filter(p => (plannerQuantities[p.id] || 0) > 0);
+  const setPlannerQuantity = (id, value) => setPlannerQuantities(old => ({ ...old, [id]: Math.max(0, Math.min(99, value)) }));
   const total = cartItems.reduce((n, p) => n + p.price * cart[p.id], 0);
   const add = id => setCart(old => ({ ...old, [id]: (old[id] || 0) + 1 }));
   const quantity = (id, delta) => setCart(old => {
@@ -242,6 +248,47 @@ export default function App() {
             </View>)}</View> : <Text style={s.finderEmpty}>No exact matches in this preview catalogue. Browse all {finderAnimal.toLowerCase()} products or contact the team for help.</Text>}
             <Text style={s.finderDisclaimer}>This is a catalogue-matching helper, not an AI diagnosis tool. Suggestions are based on product categories and descriptions. Confirm suitability with the label or a qualified veterinarian.</Text>
           </View>
+          <View style={s.plannerPanel}>
+            <View style={s.plannerHeading}>
+              <View style={s.plannerIcon}><Text style={s.plannerIconText}>✦</Text></View>
+              <View style={{flex:1}}>
+                <Text style={s.plannerEyebrow}>PLAN YOUR NEXT FARM ORDER</Text>
+                <Text style={s.plannerTitle}>Build your farm shopping list.</Text>
+                <Text style={s.plannerDescription}>Choose the animal group, set your farm size and select the products you want to request.</Text>
+              </View>
+            </View>
+            <View style={s.plannerMeta}>
+              <View style={s.plannerMetaField}>
+                <Text style={s.finderLabel}>ANIMAL GROUP</Text>
+                <View style={s.plannerAnimalRow}>
+                  {ANIMAL_OPTIONS.map(option => <Pressable key={option.id} onPress={() => { setFinderAnimal(option.id); setPlannerQuantities({}); }} style={[s.plannerAnimal, finderAnimal === option.id && s.plannerAnimalActive]}><Text style={[s.plannerAnimalText, finderAnimal === option.id && s.plannerAnimalTextActive]}>{option.icon} {option.id}</Text></Pressable>)}
+                </View>
+              </View>
+              <View style={s.plannerMetaField}>
+                <Text style={s.finderLabel}>NUMBER OF ANIMALS</Text>
+                <TextInput value={farmSize} onChangeText={value => setFarmSize(value.replace(/[^0-9]/g,"").slice(0,6))} keyboardType="number-pad" placeholder="e.g. 100" placeholderTextColor="#948B7B" style={s.plannerInput}/>
+              </View>
+            </View>
+            <Text style={s.finderLabel}>HOW OFTEN DO YOU PLAN TO ORDER?</Text>
+            <View style={s.finderNeeds}>
+              {["Weekly","Fortnightly","Monthly","One-time"].map(cycle => <Pressable key={cycle} onPress={() => setPurchaseCycle(cycle)} style={[s.finderNeed, purchaseCycle === cycle && s.finderNeedActive]}><Text style={[s.finderNeedText, purchaseCycle === cycle && s.finderNeedTextActive]}>{cycle}</Text></Pressable>)}
+            </View>
+            <View style={s.plannerListHeader}><Text style={s.finderLabel}>SELECT PRODUCTS & QUANTITIES</Text><Text style={s.plannerCount}>{plannerSelected.length} selected</Text></View>
+            {plannerProducts.length ? plannerProducts.map(item => <View key={item.id} style={s.plannerProductRow}>
+              <Image source={{uri:item.image}} style={s.plannerProductImage} resizeMode="cover"/>
+              <View style={s.plannerProductCopy}><Text style={s.plannerProductName}>{item.name}</Text><Text style={s.plannerProductType}>{item.type} · {item.unit}</Text></View>
+              <View style={s.plannerStepper}>
+                <Pressable onPress={() => setPlannerQuantity(item.id, (plannerQuantities[item.id] || 0) - 1)} style={s.plannerStepButton}><Text style={s.plannerStepText}>−</Text></Pressable>
+                <Text style={s.plannerStepValue}>{plannerQuantities[item.id] || 0}</Text>
+                <Pressable onPress={() => setPlannerQuantity(item.id, (plannerQuantities[item.id] || 0) + 1)} style={s.plannerStepButton}><Text style={s.plannerStepText}>＋</Text></Pressable>
+              </View>
+            </View>) : <Text style={s.finderEmpty}>No products are listed for this animal group yet.</Text>}
+            <View style={s.plannerSummary}>
+              <View style={{flex:1}}><Text style={s.plannerSummaryTitle}>Your farm order draft</Text><Text style={s.plannerSummaryText}>{farmSize || "0"} animals · {purchaseCycle.toLowerCase()} · {plannerSelected.length} product types</Text></View>
+              <Pressable disabled={!plannerSelected.length || !Number(farmSize)} onPress={() => { setCart(old => { const next = {...old}; plannerSelected.forEach(item => { next[item.id] = (next[item.id] || 0) + plannerQuantities[item.id]; }); return next; }); navigate("Cart"); }} style={[s.plannerBuildButton, (!plannerSelected.length || !Number(farmSize)) && {opacity:.45}]}><Text style={s.plannerBuildText}>Add list to bag →</Text></Pressable>
+            </View>
+            <Text style={s.finderDisclaimer}>Quantities above are the number of product packs or units you choose to request, not calculated feed rations. Confirm pack sizes, animal suitability, availability and pricing with the business before ordering.</Text>
+          </View>
           <View style={s.sectionHeader}><View><Text style={s.kicker}>SHOP BY CATEGORY</Text><Text style={s.sectionTitle}>Care for every kind of animal.</Text></View><Pressable onPress={() => navigate("Categories")}><Text style={s.link}>All categories →</Text></Pressable></View>
           <View style={s.categoryGrid}>{CATEGORIES.slice(1).map(c =>
             <Pressable key={c.id} onPress={() => { setCategory(c.id); setSearch(""); }} style={s.categoryCard}><Text style={s.categoryIcon}>{c.icon}</Text><Text style={s.categoryName}>{c.id}</Text><Text style={s.categoryNote}>{c.note}</Text><Text style={s.categoryArrow}>↗</Text></Pressable>
@@ -315,6 +362,7 @@ const s = StyleSheet.create({
   infoBanner:{backgroundColor:"#EDE3D1",borderWidth:1,borderColor:"#D9C69F",borderRadius:18,padding:23,marginTop:36},bannerTitle:{fontSize:20,fontWeight:"900",color:"#152744"},bannerText:{fontSize:12,lineHeight:20,color:"#625D53",marginTop:8,maxWidth:680},secondaryButton:{alignSelf:"flex-start",borderWidth:1,borderColor:"#9A7738",borderRadius:22,paddingHorizontal:16,paddingVertical:11,marginTop:15},secondaryButtonText:{fontSize:10,fontWeight:"900",color:"#152744"},
   pageTitle:{fontSize:34,fontWeight:"900",color:"#152744",marginTop:9,letterSpacing:-.9},pageIntro:{fontSize:13,lineHeight:22,color:"#625D53",marginTop:9,marginBottom:24,maxWidth:650},emptyCart:{alignItems:"center",paddingVertical:65},emptyIcon:{fontSize:42,marginBottom:14},cartLayout:{gap:18},cartDesktop:{flexDirection:"row",alignItems:"flex-start"},cartList:{flex:1},cartItem:{flexDirection:"row",alignItems:"center",gap:12,padding:13,backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:15,marginBottom:11},cartImage:{width:74,height:74,borderRadius:10},cartItemInfo:{flex:1},quantity:{flexDirection:"row",alignItems:"center",gap:10},qtyButton:{width:29,height:29,borderWidth:1,borderColor:"#D9C69F",borderRadius:16,alignItems:"center",justifyContent:"center",backgroundColor:"#F8F2E7"},qtyValue:{fontWeight:"900",color:"#152744"},summary:{width:"100%",maxWidth:380,backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:17,padding:19},summaryTitle:{fontSize:18,fontWeight:"900",color:"#152744",marginBottom:18},summaryLine:{flexDirection:"row",justifyContent:"space-between",marginBottom:12},summaryValue:{fontSize:11,color:"#152744",fontWeight:"800"},rule:{height:1,backgroundColor:"#E2D6BE",marginVertical:8},summaryTotal:{fontSize:15,fontWeight:"900",color:"#152744"},fieldLabel:{fontSize:9,color:"#625D53",fontWeight:"900",letterSpacing:1,marginTop:14,marginBottom:6},field:{borderWidth:1,borderColor:"#E2D6BE",borderRadius:9,padding:12,fontSize:12,color:"#152744",backgroundColor:"#FFFEFA"},primaryFull:{backgroundColor:"#152744",padding:15,borderRadius:10,alignItems:"center",marginTop:18,borderWidth:1,borderColor:"#D8B56A"},finePrint:{fontSize:9,lineHeight:14,color:"#827B6D",marginTop:10},
   contactCard:{maxWidth:650,backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:17,padding:21,marginBottom:14},contactIcon:{fontSize:24,color:"#9A7738"},contactTitle:{fontSize:17,fontWeight:"900",color:"#152744",marginTop:11,marginBottom:7},contactPlaceholder:{fontSize:10,color:"#8A6A2E",fontWeight:"800",marginTop:13},detail:{gap:21},detailDesktop:{flexDirection:"row",alignItems:"flex-start"},detailImage:{width:"100%",maxWidth:500,height:340,borderRadius:18,backgroundColor:"#E9E2D5"},detailInfo:{flex:1,maxWidth:560},detailTitle:{fontSize:31,fontWeight:"900",color:"#152744",marginTop:11},detailPrice:{fontSize:26,fontWeight:"900",color:"#152744",marginTop:20},detailDescription:{fontSize:13,lineHeight:23,color:"#625D53",marginTop:19},
+  plannerPanel:{backgroundColor:"#F0E8D8",borderWidth:1,borderColor:"#D3BD8E",borderRadius:23,padding:22,marginTop:24},plannerHeading:{flexDirection:"row",alignItems:"center",gap:14,marginBottom:12},plannerIcon:{width:45,height:45,borderRadius:14,backgroundColor:"#152744",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#D8B56A"},plannerIconText:{fontSize:22,color:"#E3C77F"},plannerEyebrow:{fontSize:9,letterSpacing:1.5,fontWeight:"900",color:"#8A6A2E"},plannerTitle:{fontSize:23,fontWeight:"900",color:"#152744",marginTop:5},plannerDescription:{fontSize:11,lineHeight:18,color:"#625D53",marginTop:5,maxWidth:650},plannerMeta:{flexDirection:"row",flexWrap:"wrap",gap:16,marginTop:10},plannerMetaField:{flex:1,minWidth:230},plannerAnimalRow:{flexDirection:"row",flexWrap:"wrap",gap:6},plannerAnimal:{paddingHorizontal:10,paddingVertical:9,borderRadius:18,borderWidth:1,borderColor:"#D9C69F",backgroundColor:"#FFFEFA"},plannerAnimalActive:{backgroundColor:"#152744",borderColor:"#152744"},plannerAnimalText:{fontSize:9,fontWeight:"800",color:"#625D53"},plannerAnimalTextActive:{color:"#F1D99E"},plannerInput:{height:39,borderWidth:1,borderColor:"#D9C69F",borderRadius:9,backgroundColor:"#FFFEFA",paddingHorizontal:12,fontSize:12,color:"#152744"},plannerListHeader:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:12},plannerCount:{fontSize:10,fontWeight:"900",color:"#8A6A2E"},plannerProductRow:{flexDirection:"row",alignItems:"center",gap:10,padding:10,backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:12,marginBottom:8},plannerProductImage:{width:49,height:49,borderRadius:8,backgroundColor:"#E9E2D5"},plannerProductCopy:{flex:1},plannerProductName:{fontSize:10,fontWeight:"900",color:"#1B2D49"},plannerProductType:{fontSize:8,color:"#827B6D",marginTop:4},plannerStepper:{flexDirection:"row",alignItems:"center",gap:7},plannerStepButton:{width:25,height:25,borderRadius:14,backgroundColor:"#F1E4C7",borderWidth:1,borderColor:"#D8B56A",alignItems:"center",justifyContent:"center"},plannerStepText:{fontSize:14,fontWeight:"900",color:"#152744"},plannerStepValue:{minWidth:15,textAlign:"center",fontSize:11,fontWeight:"900",color:"#152744"},plannerSummary:{flexDirection:"row",alignItems:"center",gap:12,backgroundColor:"#152744",padding:15,borderRadius:13,marginTop:12},plannerSummaryTitle:{fontSize:12,fontWeight:"900",color:"#FFFDF7"},plannerSummaryText:{fontSize:9,color:"#E1D1AB",marginTop:4},plannerBuildButton:{backgroundColor:"#D8B56A",paddingHorizontal:14,paddingVertical:12,borderRadius:9},plannerBuildText:{fontSize:9,fontWeight:"900",color:"#152744"},
   finderPanel:{backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#D9C69F",borderRadius:23,padding:22,marginTop:30,shadowColor:"#152744",shadowOpacity:.07,shadowRadius:18,shadowOffset:{width:0,height:8},elevation:2},
   finderIntro:{backgroundColor:"#152744",borderWidth:1,borderColor:"#B99653",borderRadius:17,padding:22,marginBottom:20},finderEyebrow:{fontSize:9,letterSpacing:1.7,fontWeight:"900",color:"#E3C77F"},finderTitle:{fontSize:25,lineHeight:31,fontWeight:"900",color:"#FFFDF7",marginTop:10,maxWidth:540},finderDescription:{fontSize:12,lineHeight:20,color:"#E1E6ED",marginTop:8,maxWidth:560},
   finderLabel:{fontSize:9,letterSpacing:1.3,fontWeight:"900",color:"#8A6A2E",marginTop:16,marginBottom:11},finderChoices:{flexDirection:"row",flexWrap:"wrap",gap:10},finderChoice:{flexDirection:"row",alignItems:"center",gap:10,flexGrow:1,flexBasis:210,borderWidth:1,borderColor:"#E2D6BE",borderRadius:13,padding:12,backgroundColor:"#FAF7F0"},finderChoiceActive:{backgroundColor:"#152744",borderColor:"#152744"},finderChoiceIcon:{fontSize:23},finderChoiceCopy:{flex:1},finderChoiceName:{fontSize:12,fontWeight:"900",color:"#1B2D49"},finderChoiceNameActive:{color:"#FFFDF7"},finderChoiceDetail:{fontSize:9,color:"#827B6D",marginTop:3},finderChoiceDetailActive:{color:"#E1E6ED"},finderTick:{color:"#E3C77F",fontWeight:"900"},
