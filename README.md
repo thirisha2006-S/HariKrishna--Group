@@ -1,4 +1,4 @@
-# Hare Krishna Group — Animal Care & Farm Supplies
+# Harikrishna Group — Animal Care & Farm Supplies
 
 A responsive cross-platform storefront built with Expo and React Native for Android, iOS and web, with a FastAPI catalogue, inventory and order-request backend.
 
@@ -68,4 +68,4 @@ Catalogue entries, prices, descriptions and image references currently shown in 
 
 ## Brand
 
-The exact brand phrase used in the app is **Hare Krishna Group**.
+The exact brand phrase used in the app is **Harikrishna Group**.
