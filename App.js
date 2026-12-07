@@ -105,6 +105,8 @@ export default function App() {
   const [hubQuotePrice, setHubQuotePrice] = useState("");
   const [hubQuoteDays, setHubQuoteDays] = useState("");
   const [hubQuotes, setHubQuotes] = useState([]);
+  const [hubQuoteTenderId, setHubQuoteTenderId] = useState("");
+  const [hubQuoteValidity, setHubQuoteValidity] = useState("");
 
   const [vetAnimal, setVetAnimal] = useState("Poultry");
   const [vetConcern, setVetConcern] = useState("");
@@ -418,7 +420,7 @@ export default function App() {
               <View style={{flex:1}}><Text style={s.fieldLabel}>DELIVERY LOCATION</Text><TextInput value={hubTenderLocation} onChangeText={setHubTenderLocation} placeholder="City, district or PIN code" style={s.field}/></View>
               <View style={{flex:1}}><Text style={s.fieldLabel}>NEEDED BY (OPTIONAL)</Text><TextInput value={hubTenderDate} onChangeText={setHubTenderDate} placeholder="e.g. 20 Jan 2027" style={s.field}/></View>
             </View>
-            <Pressable disabled={!hubTenderTitle.trim()||!hubTenderQty.trim()||!hubTenderLocation.trim()} onPress={()=>{setHubTenders(old=>[{id:Date.now().toString(),title:hubTenderTitle.trim(),category:hubTenderCategory,qty:hubTenderQty.trim(),location:hubTenderLocation.trim(),date:hubTenderDate.trim(),status:"Local draft"},...old]);setHubTenderTitle("");setHubTenderQty("");setHubTenderLocation("");setHubTenderDate("");Alert.alert("Draft created","Your requirement draft is saved in this browser session. It has not been published or sent to suppliers.");}} style={[s.primaryFull,{opacity:!hubTenderTitle.trim()||!hubTenderQty.trim()||!hubTenderLocation.trim() ? 0.45 : 1}]}><Text style={s.primaryButtonText}>＋ Save requirement draft</Text></Pressable>
+            <Pressable disabled={!hubTenderTitle.trim()||!hubTenderQty.trim()||!hubTenderLocation.trim()} onPress={()=>{const tenderId=Date.now().toString();setHubTenders(old=>[{id:tenderId,title:hubTenderTitle.trim(),category:hubTenderCategory,qty:hubTenderQty.trim(),location:hubTenderLocation.trim(),date:hubTenderDate.trim(),status:"Local draft"},...old]);setHubQuoteTenderId(tenderId);setHubTenderTitle("");setHubTenderQty("");setHubTenderLocation("");setHubTenderDate("");Alert.alert("Draft created","Your requirement draft is saved in this browser session. It has not been published or sent to suppliers.");}} style={[s.primaryFull,{opacity:!hubTenderTitle.trim()||!hubTenderQty.trim()||!hubTenderLocation.trim() ? 0.45 : 1}]}><Text style={s.primaryButtonText}>＋ Save requirement draft</Text></Pressable>
             {hubTenders.length>0?<View style={{marginTop:20}}><Text style={{fontSize:13,fontWeight:"900",color:"#152744",marginBottom:10}}>Your draft requirements ({hubTenders.length})</Text>{hubTenders.map(t=><View key={t.id} style={{padding:13,borderWidth:1,borderColor:"#E2D6BE",borderRadius:12,marginBottom:8,backgroundColor:"#FAF7F0"}}><View style={{flexDirection:"row",justifyContent:"space-between",gap:8}}><Text style={{fontSize:11,fontWeight:"900",color:"#152744",flex:1}}>{t.title}</Text><Text style={{fontSize:8,fontWeight:"900",color:"#8A6A2E"}}>LOCAL DRAFT</Text></View><Text style={{fontSize:9,color:"#625D53",marginTop:5}}>{t.category} · {t.qty} · {t.location}{t.date?" · Needed by "+t.date:""}</Text></View>)}</View>:null}
           </View>
 
@@ -441,21 +443,36 @@ export default function App() {
           </View>
 
           <View style={{backgroundColor:"#F0E8D8",borderWidth:1,borderColor:"#D3BD8E",borderRadius:18,padding:18}}>
-            <Text style={s.kicker}>QUOTE WORKSPACE</Text><Text style={{fontSize:22,fontWeight:"900",color:"#152744",marginTop:6}}>Compare supplier offers</Text>
-            <Text style={{fontSize:10,lineHeight:17,color:"#625D53",marginTop:5}}>Enter offers you have actually received from suppliers. Compare their quoted price and delivery time; no supplier offer is fabricated or prefilled.</Text>
+            <Text style={s.kicker}>QUOTE WORKSPACE</Text><Text style={{fontSize:22,fontWeight:"900",color:"#152744",marginTop:6}}>Compare offers against one requirement</Text>
+            <Text style={{fontSize:10,lineHeight:17,color:"#625D53",marginTop:5}}>Every offer is attached to a specific buyer requirement. Compare like-for-like quantities using the total quoted amount, delivery estimate and offer validity. Enter only quotes you have actually received.</Text>
+            <Text style={s.fieldLabel}>SELECT REQUIREMENT</Text>
+            {hubTenders.length>0?<View style={{flexDirection:"row",flexWrap:"wrap",gap:7}}>
+              {hubTenders.map(t=><Pressable key={t.id} onPress={()=>setHubQuoteTenderId(t.id)} style={{paddingHorizontal:11,paddingVertical:9,borderRadius:18,borderWidth:1,borderColor:hubQuoteTenderId===t.id?"#152744":"#D9C69F",backgroundColor:hubQuoteTenderId===t.id?"#152744":"#FFFEFA"}}><Text style={{fontSize:9,fontWeight:"800",color:hubQuoteTenderId===t.id?"#F1D99E":"#625D53"}}>{t.title}</Text></Pressable>)}
+            </View>:<View style={{padding:13,backgroundColor:"#FFFEFA",borderRadius:11}}><Text style={{fontSize:10,color:"#827B6D"}}>Create a requirement draft first. Supplier offers need a requirement to compare against.</Text></View>}
+            {hubTenders.find(t=>t.id===hubQuoteTenderId)?<View style={{backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#D8B56A",borderRadius:11,padding:12,marginTop:11}}>
+              <Text style={{fontSize:10,fontWeight:"900",color:"#152744"}}>Comparing for: {hubTenders.find(t=>t.id===hubQuoteTenderId).title}</Text>
+              <Text style={{fontSize:9,color:"#625D53",marginTop:4}}>{hubTenders.find(t=>t.id===hubQuoteTenderId).category} · Required: {hubTenders.find(t=>t.id===hubQuoteTenderId).qty} · Delivery: {hubTenders.find(t=>t.id===hubQuoteTenderId).location}</Text>
+            </View>:null}
             <Text style={s.fieldLabel}>SUPPLIER / BUSINESS NAME</Text><TextInput value={hubSupplierName} onChangeText={setHubSupplierName} placeholder="Enter supplier name" style={s.field}/>
             <View style={{flexDirection:desktop?"row":"column",gap:12}}>
               <View style={{flex:1}}><Text style={s.fieldLabel}>QUOTED UNIT PRICE (₹)</Text><TextInput value={hubQuotePrice} onChangeText={setHubQuotePrice} keyboardType="decimal-pad" placeholder="e.g. 1250" style={s.field}/></View>
               <View style={{flex:1}}><Text style={s.fieldLabel}>DELIVERY TIME (DAYS)</Text><TextInput value={hubQuoteDays} onChangeText={setHubQuoteDays} keyboardType="number-pad" placeholder="e.g. 4" style={s.field}/></View>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>OFFER VALID UNTIL</Text><TextInput value={hubQuoteValidity} onChangeText={setHubQuoteValidity} placeholder="e.g. 20 Jan 2027" style={s.field}/></View>
             </View>
-            <Pressable disabled={!hubSupplierName.trim()||!Number.isFinite(Number(hubQuotePrice))||hubQuotePrice.trim()===""||Number(hubQuotePrice)<=0} onPress={()=>{setHubQuotes(old=>[...old,{id:Date.now().toString(),supplier:hubSupplierName.trim(),price:Number(hubQuotePrice),days:hubQuoteDays.trim()}]);setHubSupplierName("");setHubQuotePrice("");setHubQuoteDays("");}} style={[s.primaryFull,{opacity:!hubSupplierName.trim()||!Number.isFinite(Number(hubQuotePrice))||hubQuotePrice.trim()===""||Number(hubQuotePrice)<=0 ? 0.45 : 1}]}><Text style={s.primaryButtonText}>＋ Add received quotation</Text></Pressable>
-            {hubQuotes.length>0?<View style={{marginTop:18}}>
-              <Text style={{fontSize:13,fontWeight:"900",color:"#152744",marginBottom:9}}>Your comparison ({hubQuotes.length})</Text>
-              {[...hubQuotes].sort((a,b)=>a.price-b.price).map((q,i)=><View key={q.id} style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8,padding:13,backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:11,marginBottom:7}}>
-                <View style={{flex:1}}><Text style={{fontSize:11,fontWeight:"900",color:"#152744"}}>{q.supplier}</Text><Text style={{fontSize:9,color:"#827B6D",marginTop:4}}>{q.days?q.days+" day delivery estimate":"Delivery timing not entered"}</Text></View>
-                <View style={{alignItems:"flex-end"}}><Text style={{fontSize:12,fontWeight:"900",color:"#152744"}}>₹{q.price.toLocaleString("en-IN")}</Text><Text style={{fontSize:8,color:i===0?"#47734B":"#827B6D",fontWeight:"900"}}>{i===0?"LOWEST ENTERED PRICE":"ENTERED QUOTE"}</Text></View>
-              </View>)}
-            </View>:<View style={{padding:14,backgroundColor:"#FFFEFA",borderRadius:11,marginTop:14}}><Text style={{fontSize:10,color:"#827B6D"}}>No quotations added yet. Add real supplier quotes to compare them here.</Text></View>}
+            <Pressable disabled={!hubQuoteTenderId||!hubSupplierName.trim()||!Number.isFinite(Number(hubQuotePrice))||hubQuotePrice.trim()===""||Number(hubQuotePrice)<=0} onPress={()=>{setHubQuotes(old=>[...old,{id:Date.now().toString(),tenderId:hubQuoteTenderId,supplier:hubSupplierName.trim(),unitPrice:Number(hubQuotePrice),days:hubQuoteDays.trim(),validity:hubQuoteValidity.trim()}]);setHubSupplierName("");setHubQuotePrice("");setHubQuoteDays("");setHubQuoteValidity("");}} style={[s.primaryFull,{opacity:!hubQuoteTenderId||!hubSupplierName.trim()||!Number.isFinite(Number(hubQuotePrice))||hubQuotePrice.trim()===""||Number(hubQuotePrice)<=0 ? 0.45 : 1}]}><Text style={s.primaryButtonText}>＋ Add received quotation</Text></Pressable>
+            {hubQuoteTenderId&&hubQuotes.filter(q=>q.tenderId===hubQuoteTenderId).length>0?<View style={{marginTop:18}}>
+              <Text style={{fontSize:13,fontWeight:"900",color:"#152744",marginBottom:9}}>Like-for-like comparison ({hubQuotes.filter(q=>q.tenderId===hubQuoteTenderId).length} offers)</Text>
+              {[...hubQuotes.filter(q=>q.tenderId===hubQuoteTenderId)].sort((a,b)=>a.unitPrice-b.unitPrice).map((q,i)=>{const tender=hubTenders.find(t=>t.id===q.tenderId);const quantityMatch=tender&&tender.qty.match(/[0-9]+(?:\.[0-9]+)?/);const quantity=quantityMatch?Number(quantityMatch[0]):null;const total=quantity?quantity*q.unitPrice:null;return <View key={q.id} style={{padding:13,backgroundColor:"#FFFEFA",borderWidth:1,borderColor:i===0?"#D8B56A":"#E2D6BE",borderRadius:11,marginBottom:8}}>
+                <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}><Text style={{fontSize:11,fontWeight:"900",color:"#152744",flex:1}}>{q.supplier}</Text><Text style={{fontSize:8,color:i===0?"#47734B":"#827B6D",fontWeight:"900"}}>{i===0?"LOWEST UNIT RATE":"RECEIVED OFFER"}</Text></View>
+                <View style={{flexDirection:"row",flexWrap:"wrap",justifyContent:"space-between",gap:8,marginTop:9}}>
+                  <View><Text style={{fontSize:8,color:"#827B6D"}}>UNIT PRICE</Text><Text style={{fontSize:12,fontWeight:"900",color:"#152744"}}>₹{q.unitPrice.toLocaleString("en-IN")}</Text></View>
+                  <View><Text style={{fontSize:8,color:"#827B6D"}}>ESTIMATED TOTAL{quantity?" · "+quantity+" UNITS":""}</Text><Text style={{fontSize:12,fontWeight:"900",color:"#152744"}}>{total?"₹"+total.toLocaleString("en-IN"):"Quantity format unclear"}</Text></View>
+                  <View><Text style={{fontSize:8,color:"#827B6D"}}>DELIVERY</Text><Text style={{fontSize:12,fontWeight:"900",color:"#152744"}}>{q.days?q.days+" days":"Not stated"}</Text></View>
+                </View>
+                <Text style={{fontSize:9,color:"#827B6D",marginTop:8}}>Offer valid until: {q.validity||"Not stated"} · Verify pack size, taxes, freight and stock before accepting</Text>
+              </View>})}
+              <Text style={{fontSize:9,lineHeight:15,color:"#827B6D",marginTop:4}}>Lowest unit rate is only a price comparison, not a recommendation. Total estimate multiplies the first number in your requirement quantity by the unit price; check units and pack sizes match before comparing.</Text>
+            </View>:<View style={{padding:14,backgroundColor:"#FFFEFA",borderRadius:11,marginTop:14}}><Text style={{fontSize:10,color:"#827B6D"}}>{hubQuoteTenderId?"No quotations recorded for this requirement yet.":"Select a requirement to start entering received offers."}</Text></View>}
           </View>
           <Text style={s.finePrint}>Frontend preview only: requirement drafts and quotation entries remain in the current app session. Supplier cards are placeholders. No supplier is verified, no tender is published and no quotation is transmitted or stored on the server.</Text>
         </> : null}
