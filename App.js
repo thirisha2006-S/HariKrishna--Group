@@ -95,6 +95,17 @@ export default function App() {
   const [bulkCategory, setBulkCategory] = useState("All");
   const [bulkQuantities, setBulkQuantities] = useState({});
   const [bulkBuyerType, setBulkBuyerType] = useState("Farm owner");
+  const [hubTenderTitle, setHubTenderTitle] = useState("");
+  const [hubTenderCategory, setHubTenderCategory] = useState("Poultry");
+  const [hubTenderQty, setHubTenderQty] = useState("");
+  const [hubTenderLocation, setHubTenderLocation] = useState("");
+  const [hubTenderDate, setHubTenderDate] = useState("");
+  const [hubTenders, setHubTenders] = useState([]);
+  const [hubSupplierName, setHubSupplierName] = useState("");
+  const [hubQuotePrice, setHubQuotePrice] = useState("");
+  const [hubQuoteDays, setHubQuoteDays] = useState("");
+  const [hubQuotes, setHubQuotes] = useState([]);
+
   const [orderNotes, setOrderNotes] = useState("");
   const motion = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -171,7 +182,7 @@ export default function App() {
           <View style={s.logo}><Text style={s.logoText}>HK</Text></View>
           <View><Text style={s.brandName}>Harikrishna Group</Text><Text style={s.brandCaption}>ANIMAL CARE & FARM SUPPLIES</Text></View>
         </Pressable>
-        {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Categories", "Cart", "Contact"].map(x =>
+        {desktop ? <View style={s.nav}>{["Shop", "Wholesale", "Business Hub", "Categories", "Cart", "Contact"].map(x =>
           <Pressable key={x} onPress={() => navigate(x)} style={[s.navLink, page === x && s.navSelected]}><Text style={[s.navText, page === x && s.navTextSelected]}>{x}{x === "Cart" && cartCount ? " (" + cartCount + ")" : ""}</Text></Pressable>
         )}</View> : null}
         <Pressable style={s.bagButton} onPress={() => navigate("Cart")}><Text style={s.bagText}>Bag · {cartCount}</Text></Pressable>
@@ -309,6 +320,73 @@ export default function App() {
             <Pressable disabled={!bulkSelected.length} onPress={()=>{setCart(old=>{const next={...old};bulkSelected.forEach(item=>{next[item.id]=(next[item.id]||0)+bulkQuantities[item.id];});return next;});setOrderNotes("Wholesale enquiry · Buyer type: "+bulkBuyerType+". Please provide a quotation for the selected quantities.");setBulkQuantities({});navigate("Cart");}} style={{backgroundColor:"#D8B56A",paddingHorizontal:18,paddingVertical:13,borderRadius:10,opacity:bulkSelected.length?1:.45,alignItems:"center"}}><Text style={{fontSize:10,fontWeight:"900",color:"#102544"}}>Continue to enquiry bag →</Text></Pressable>
           </View>
           <Text style={s.finePrint}>This is a wholesale enquiry builder, not a live supplier auction. No bulk discount, minimum order quantity, stock availability or delivery promise is assumed. The business confirms final pricing, pack sizes, freight and availability after reviewing your request.</Text>
+        </> : null}
+
+
+        {page === "Business Hub" && !product ? <>
+          <View style={{backgroundColor:"#102544",borderRadius:24,padding:desktop?34:22,borderWidth:1,borderColor:"#D8B56A",marginBottom:22,overflow:"hidden"}}>
+            <Text style={{fontSize:9,letterSpacing:2,fontWeight:"900",color:"#E3C77F"}}>HARIKRISHNA GROUP · TRADE CENTRE</Text>
+            <Text style={{fontSize:desktop?36:29,lineHeight:desktop?43:36,fontWeight:"900",color:"#FFFDF7",marginTop:11}}>Your farm business, better connected.</Text>
+            <Text style={{fontSize:12,lineHeight:21,color:"#E1E6ED",marginTop:10,maxWidth:690}}>Create bulk requirement drafts, explore supplier profile layouts and organise quotations in one workspace.</Text>
+            <View style={{flexDirection:"row",flexWrap:"wrap",gap:9,marginTop:20}}>
+              {[["01","Bulk tenders"],["02","Supplier directory"],["03","Quote comparison"]].map(x=><View key={x[0]} style={{backgroundColor:"#263D5D",padding:12,borderRadius:12,minWidth:135}}><Text style={{fontSize:9,color:"#E3C77F",fontWeight:"900"}}>{x[0]}</Text><Text style={{fontSize:11,color:"#FFFDF7",fontWeight:"800",marginTop:5}}>{x[1]}</Text></View>)}
+            </View>
+          </View>
+
+          <View style={{backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:18,padding:18,marginBottom:18}}>
+            <Text style={s.kicker}>BUYER WORKSPACE</Text><Text style={{fontSize:22,fontWeight:"900",color:"#152744",marginTop:6}}>Create a bulk requirement</Text>
+            <Text style={{fontSize:10,lineHeight:17,color:"#827B6D",marginTop:5}}>Prepare a request draft for the business team. Nothing is published or sent from this frontend preview.</Text>
+            <Text style={s.fieldLabel}>WHAT DO YOU NEED?</Text>
+            <TextInput value={hubTenderTitle} onChangeText={setHubTenderTitle} placeholder="e.g. Layer feed for a poultry farm" style={s.field}/>
+            <Text style={s.fieldLabel}>PRODUCT CATEGORY</Text>
+            <View style={{flexDirection:"row",flexWrap:"wrap",gap:7}}>
+              {CATEGORIES.slice(1).map(c=><Pressable key={c.id} onPress={()=>setHubTenderCategory(c.id)} style={{paddingHorizontal:11,paddingVertical:9,borderRadius:18,backgroundColor:hubTenderCategory===c.id?"#152744":"#F5F1E8",borderWidth:1,borderColor:hubTenderCategory===c.id?"#152744":"#E2D6BE"}}><Text style={{fontSize:9,fontWeight:"800",color:hubTenderCategory===c.id?"#F1D99E":"#625D53"}}>{c.id}</Text></Pressable>)}
+            </View>
+            <View style={{flexDirection:desktop?"row":"column",gap:12,marginTop:5}}>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>QUANTITY / UNITS</Text><TextInput value={hubTenderQty} onChangeText={setHubTenderQty} placeholder="e.g. 250 bags" style={s.field}/></View>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>DELIVERY LOCATION</Text><TextInput value={hubTenderLocation} onChangeText={setHubTenderLocation} placeholder="City, district or PIN code" style={s.field}/></View>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>NEEDED BY (OPTIONAL)</Text><TextInput value={hubTenderDate} onChangeText={setHubTenderDate} placeholder="e.g. 20 Jan 2027" style={s.field}/></View>
+            </View>
+            <Pressable disabled={!hubTenderTitle.trim()||!hubTenderQty.trim()||!hubTenderLocation.trim()} onPress={()=>{setHubTenders(old=>[{id:Date.now().toString(),title:hubTenderTitle.trim(),category:hubTenderCategory,qty:hubTenderQty.trim(),location:hubTenderLocation.trim(),date:hubTenderDate.trim(),status:"Local draft"},...old]);setHubTenderTitle("");setHubTenderQty("");setHubTenderLocation("");setHubTenderDate("");Alert.alert("Draft created","Your bulk requirement has been added to this browser session only.");}} style={[s.primaryFull,{opacity:!hubTenderTitle.trim()||!hubTenderQty.trim()||!hubTenderLocation.trim()?.45:1}]}><Text style={s.primaryButtonText}>＋ Create requirement draft</Text></Pressable>
+            {hubTenders.length>0?<View style={{marginTop:20}}><Text style={{fontSize:13,fontWeight:"900",color:"#152744",marginBottom:10}}>Your draft requirements ({hubTenders.length})</Text>{hubTenders.map(t=><View key={t.id} style={{padding:13,borderWidth:1,borderColor:"#E2D6BE",borderRadius:12,marginBottom:8,backgroundColor:"#FAF7F0"}}><View style={{flexDirection:"row",justifyContent:"space-between",gap:8}}><Text style={{fontSize:11,fontWeight:"900",color:"#152744",flex:1}}>{t.title}</Text><Text style={{fontSize:8,fontWeight:"900",color:"#8A6A2E"}}>LOCAL DRAFT</Text></View><Text style={{fontSize:9,color:"#625D53",marginTop:5}}>{t.category} · {t.qty} · {t.location}{t.date?" · Needed by "+t.date:""}</Text></View>)}</View>:null}
+          </View>
+
+          <View style={{marginBottom:20}}>
+            <Text style={s.kicker}>SUPPLIER NETWORK</Text><Text style={s.sectionTitle}>Explore supplier profiles</Text>
+            <Text style={{fontSize:10,lineHeight:17,color:"#827B6D",marginTop:5,marginBottom:13}}>Profile cards show the planned marketplace experience. These are illustrative placeholders, not registered or verified suppliers.</Text>
+            <View style={{flexDirection:"row",flexWrap:"wrap",gap:12}}>
+              {[
+                {icon:"◈",name:"Feed & Nutrition Partner",focus:"Poultry and cattle feed",area:"Service area to be confirmed"},
+                {icon:"✚",name:"Animal Health Supplier",focus:"Veterinary and hygiene supplies",area:"Service area to be confirmed"},
+                {icon:"⚙",name:"Farm Equipment Partner",focus:"Drinkers, feeders and farm tools",area:"Service area to be confirmed"}
+              ].map((p,i)=><View key={p.name} style={{flexGrow:1,flexBasis:desktop?"30%":240,backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:16,padding:17}}>
+                <View style={{width:42,height:42,borderRadius:13,backgroundColor:"#F1E4C7",alignItems:"center",justifyContent:"center"}}><Text style={{fontSize:20,color:"#152744"}}>{p.icon}</Text></View>
+                <Text style={{fontSize:12,fontWeight:"900",color:"#152744",marginTop:13}}>{p.name}</Text>
+                <Text style={{fontSize:9,color:"#625D53",marginTop:5}}>{p.focus}</Text>
+                <Text style={{fontSize:9,color:"#827B6D",marginTop:8}}>{p.area}</Text>
+                <View style={{alignSelf:"flex-start",backgroundColor:"#F5F1E8",paddingHorizontal:9,paddingVertical:6,borderRadius:15,marginTop:12}}><Text style={{fontSize:8,fontWeight:"900",color:"#8A6A2E"}}>PROFILE PREVIEW</Text></View>
+              </View>)}
+            </View>
+          </View>
+
+          <View style={{backgroundColor:"#F0E8D8",borderWidth:1,borderColor:"#D3BD8E",borderRadius:18,padding:18}}>
+            <Text style={s.kicker}>QUOTE WORKSPACE</Text><Text style={{fontSize:22,fontWeight:"900",color:"#152744",marginTop:6}}>Compare supplier quotations</Text>
+            <Text style={{fontSize:10,lineHeight:17,color:"#625D53",marginTop:5}}>Enter quotations you have actually received. The comparison below is calculated from your entries; no market prices are prefilled.</Text>
+            <Text style={s.fieldLabel}>SUPPLIER / BUSINESS NAME</Text><TextInput value={hubSupplierName} onChangeText={setHubSupplierName} placeholder="Enter supplier name" style={s.field}/>
+            <View style={{flexDirection:desktop?"row":"column",gap:12}}>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>QUOTED UNIT PRICE (₹)</Text><TextInput value={hubQuotePrice} onChangeText={setHubQuotePrice} keyboardType="decimal-pad" placeholder="e.g. 1250" style={s.field}/></View>
+              <View style={{flex:1}}><Text style={s.fieldLabel}>DELIVERY TIME (DAYS)</Text><TextInput value={hubQuoteDays} onChangeText={setHubQuoteDays} keyboardType="number-pad" placeholder="e.g. 4" style={s.field}/></View>
+            </View>
+            <Pressable disabled={!hubSupplierName.trim()||!Number.isFinite(Number(hubQuotePrice))||hubQuotePrice.trim()===""||Number(hubQuotePrice)<=0} onPress={()=>{setHubQuotes(old=>[...old,{id:Date.now().toString(),supplier:hubSupplierName.trim(),price:Number(hubQuotePrice),days:hubQuoteDays.trim()}]);setHubSupplierName("");setHubQuotePrice("");setHubQuoteDays("");}} style={[s.primaryFull,{opacity:!hubSupplierName.trim()||!Number.isFinite(Number(hubQuotePrice))||hubQuotePrice.trim()===""||Number(hubQuotePrice)<=0?.45:1}]}><Text style={s.primaryButtonText}>＋ Add received quotation</Text></Pressable>
+            {hubQuotes.length>0?<View style={{marginTop:18}}>
+              <Text style={{fontSize:13,fontWeight:"900",color:"#152744",marginBottom:9}}>Your comparison ({hubQuotes.length})</Text>
+              {[...hubQuotes].sort((a,b)=>a.price-b.price).map((q,i)=><View key={q.id} style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8,padding:13,backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:11,marginBottom:7}}>
+                <View style={{flex:1}}><Text style={{fontSize:11,fontWeight:"900",color:"#152744"}}>{q.supplier}</Text><Text style={{fontSize:9,color:"#827B6D",marginTop:4}}>{q.days?q.days+" day delivery estimate":"Delivery timing not entered"}</Text></View>
+                <View style={{alignItems:"flex-end"}}><Text style={{fontSize:12,fontWeight:"900",color:"#152744"}}>₹{q.price.toLocaleString("en-IN")}</Text><Text style={{fontSize:8,color:i===0?"#47734B":"#827B6D",fontWeight:"900"}}>{i===0?"LOWEST ENTERED PRICE":"ENTERED QUOTE"}</Text></View>
+              </View>)}
+            </View>:<View style={{padding:14,backgroundColor:"#FFFEFA",borderRadius:11,marginTop:14}}><Text style={{fontSize:10,color:"#827B6D"}}>No quotations added yet. Add real supplier quotes to compare them here.</Text></View>}
+          </View>
+          <Text style={s.finePrint}>Frontend preview only: requirement drafts and quotation entries remain in the current app session. Supplier cards are placeholders. No supplier is verified, no tender is published and no quotation is transmitted or stored on the server.</Text>
         </> : null}
 
         {page === "Categories" && !product ? <>
