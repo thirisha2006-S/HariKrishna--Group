@@ -14,6 +14,19 @@ const CATEGORIES = [
   { id: "Farm Equipment", icon: "⚙", note: "Tools & farm accessories" }
 ];
 
+const ANIMAL_OPTIONS = [
+  { id:"Poultry", icon:"🐔", detail:"Chickens, hens & broilers" },
+  { id:"Cattle", icon:"🐄", detail:"Cows, calves & buffaloes" },
+  { id:"Goat & Sheep", icon:"🐐", detail:"Goats, sheep & lambs" },
+  { id:"Pets", icon:"🐾", detail:"Dogs & cats" }
+];
+const CARE_NEEDS = [
+  { id:"All essentials", icon:"✦", terms:[] },
+  { id:"Feed & nutrition", icon:"◈", terms:["feed","nutrition","supplement","mineral","vitamin","food"] },
+  { id:"Health & hygiene", icon:"✚", terms:["health","hygiene","disinfect","first aid","bandage","glove","thermometer","stethoscope","drench","shampoo"] },
+  { id:"Equipment", icon:"⚙", terms:["equipment","feeder","waterer","drinker","tray","incubator","rack","trough","storage","marker","tag"] }
+];
+
 const PRODUCTS = [
   { id:"p01", name:"Broiler Starter Crumble Feed", category:"Poultry", type:"Feed & Nutrition", price:0, unit:"Pack size varies by manufacturer", tag:"Reference product", image:"https://cdn11.bigcommerce.com/s-vmvni2zq0j/products/39810/images/85591/Field--Farm-Poultry__99764.1662386499.500.750.png?c=2", imageSource:"https://www.countrymax.com/blue-seal-backyard-basics-chick-starter-feed-50-pounds/", description:"Starter-stage complete feed is formulated for young broiler chicks. The exact age range, crude protein, energy, amino-acid profile, medication status and feeding schedule differ by manufacturer. Check the printed feed label and follow the supplier or poultry nutritionist's guidance. Store sealed in a cool, dry place." },
   { id:"p02", name:"Layer Poultry Feed", category:"Poultry", type:"Feed & Nutrition", price:0, unit:"Pack size to be confirmed", tag:"Reference product", image:"https://www.evaurja.com/wp-content/uploads/2025/05/premium-mineral-mixture.png", imageSource:"https://www.evaurja.com/product/evamin-premium-mineral-mixture/", description:"Layer rations are designed for laying hens and normally balance energy, protein, calcium and available phosphorus for egg production. This image is a mineral-mixture reference, not a verified layer-feed pack. Confirm the actual brand, formula, bird age, pack weight and label before listing." },
@@ -74,6 +87,8 @@ export default function App() {
   const [address, setAddress] = useState("");
   const [catalog, setCatalog] = useState(PRODUCTS);
   const [catalogMode, setCatalogMode] = useState("sample");
+  const [finderAnimal, setFinderAnimal] = useState("Poultry");
+  const [finderNeed, setFinderNeed] = useState("All essentials");
   const [sendingOrder, setSendingOrder] = useState(false);
   const motion = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -100,6 +115,13 @@ export default function App() {
     (category === "All" || p.category === category) &&
     (p.name + " " + p.category + " " + p.type).toLowerCase().includes(search.toLowerCase())
   ), [catalog, category, search]);
+  const selectedNeed = CARE_NEEDS.find(n => n.id === finderNeed) || CARE_NEEDS[0];
+  const finderProducts = catalog.filter(p => {
+    const animalMatch = p.category === finderAnimal || p.category === "Veterinary Supplies";
+    const searchable = (p.name + " " + p.type + " " + p.description).toLowerCase();
+    const needMatch = !selectedNeed.terms.length || selectedNeed.terms.some(term => searchable.includes(term));
+    return animalMatch && needMatch;
+  }).slice(0, 4);
   const cartItems = catalog.filter(p => (cart[p.id] || 0) > 0);
   const cartCount = cartItems.reduce((n, p) => n + cart[p.id], 0);
   const total = cartItems.reduce((n, p) => n + p.price * cart[p.id], 0);
@@ -175,6 +197,32 @@ export default function App() {
               <View key={x} style={s.benefit}><Text style={s.benefitIcon}>{["✦","♧","♡"][i]}</Text><Text style={s.benefitText}>{x}</Text></View>
             )}
           </View>
+          <View style={s.finderPanel}>
+            <View style={s.finderIntro}>
+              <Text style={s.finderEyebrow}>A LITTLE HELP FINDING THE RIGHT THING</Text>
+              <Text style={s.finderTitle}>Find care essentials for your animals.</Text>
+              <Text style={s.finderDescription}>Choose who you care for and what you need. We’ll narrow down the catalogue.</Text>
+            </View>
+            <Text style={s.finderLabel}>1. WHO ARE YOU CARING FOR?</Text>
+            <View style={s.finderChoices}>
+              {ANIMAL_OPTIONS.map(option => <Pressable key={option.id} onPress={() => setFinderAnimal(option.id)} style={[s.finderChoice, finderAnimal === option.id && s.finderChoiceActive]}>
+                <Text style={s.finderChoiceIcon}>{option.icon}</Text>
+                <View style={s.finderChoiceCopy}><Text style={[s.finderChoiceName, finderAnimal === option.id && s.finderChoiceNameActive]}>{option.id}</Text><Text style={[s.finderChoiceDetail, finderAnimal === option.id && s.finderChoiceDetailActive]}>{option.detail}</Text></View>
+                {finderAnimal === option.id ? <Text style={s.finderTick}>✓</Text> : null}
+              </Pressable>)}
+            </View>
+            <Text style={s.finderLabel}>2. WHAT DO YOU NEED?</Text>
+            <View style={s.finderNeeds}>
+              {CARE_NEEDS.map(need => <Pressable key={need.id} onPress={() => setFinderNeed(need.id)} style={[s.finderNeed, finderNeed === need.id && s.finderNeedActive]}><Text style={[s.finderNeedText, finderNeed === need.id && s.finderNeedTextActive]}>{need.icon}  {need.id}</Text></Pressable>)}
+            </View>
+            <View style={s.finderResultHeader}><View><Text style={s.finderLabel}>YOUR MATCHED PRODUCTS</Text><Text style={s.finderResultCount}>{finderProducts.length} suggestions to explore</Text></View><Pressable onPress={() => { setCategory(finderAnimal); setSearch(""); }}><Text style={s.link}>View all →</Text></Pressable></View>
+            {finderProducts.length ? <View style={s.finderResults}>{finderProducts.map(item => <View key={item.id} style={s.finderResultCard}>
+              <Image source={{uri:item.image}} style={s.finderProductImage} resizeMode="cover"/>
+              <View style={s.finderProductCopy}><Text style={s.finderProductType}>{item.type}</Text><Text style={s.finderProductName}>{item.name}</Text><Text style={s.finderProductPrice}>Price on request</Text></View>
+              <Pressable onPress={() => add(item.id)} style={s.finderAdd}><Text style={s.finderAddText}>＋</Text></Pressable>
+            </View>)}</View> : <Text style={s.finderEmpty}>No exact matches yet. Browse all {finderAnimal.toLowerCase()} products or contact the team for help.</Text>}
+            <Text style={s.finderDisclaimer}>Suggestions are based on catalogue categories and product descriptions. Confirm suitability with the product label or a qualified veterinarian.</Text>
+          </View>
           <View style={s.sectionHeader}><View><Text style={s.kicker}>BROWSE BY ANIMAL</Text><Text style={s.sectionTitle}>Who are you shopping for?</Text></View><Pressable onPress={() => navigate("Categories")}><Text style={s.link}>All categories →</Text></Pressable></View>
           <View style={s.categoryGrid}>{CATEGORIES.slice(1).map(c =>
             <Pressable key={c.id} onPress={() => { setCategory(c.id); setSearch(""); }} style={s.categoryCard}><Text style={s.categoryIcon}>{c.icon}</Text><Text style={s.categoryName}>{c.id}</Text><Text style={s.categoryNote}>{c.note}</Text><Text style={s.categoryArrow}>↗</Text></Pressable>
@@ -248,5 +296,10 @@ const s = StyleSheet.create({
   infoBanner:{backgroundColor:"#E1EAF6",borderRadius:16,padding:22,marginTop:35},bannerTitle:{fontSize:19,fontWeight:"900",color:"#102A56"},bannerText:{fontSize:12,lineHeight:19,color:"#586984",marginTop:7,maxWidth:680},secondaryButton:{alignSelf:"flex-start",borderWidth:1,borderColor:"#D9B76E",borderRadius:22,paddingHorizontal:15,paddingVertical:10,marginTop:14},secondaryButtonText:{fontSize:10,fontWeight:"900",color:"#102A56"},
   pageTitle:{fontSize:33,fontWeight:"900",color:"#102A56",marginTop:8,letterSpacing:-.8},pageIntro:{fontSize:13,lineHeight:21,color:"#52627B",marginTop:8,marginBottom:23,maxWidth:650},emptyCart:{alignItems:"center",paddingVertical:60},emptyIcon:{fontSize:42,marginBottom:14},cartLayout:{gap:17},cartDesktop:{flexDirection:"row",alignItems:"flex-start"},cartList:{flex:1},cartItem:{flexDirection:"row",alignItems:"center",gap:12,padding:12,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#DCE5F2",borderRadius:13,marginBottom:10},cartImage:{width:72,height:72,borderRadius:9},cartItemInfo:{flex:1},quantity:{flexDirection:"row",alignItems:"center",gap:10},qtyButton:{width:27,height:27,borderWidth:1,borderColor:"#DCE5F2",borderRadius:15,alignItems:"center",justifyContent:"center"},qtyValue:{fontWeight:"900",color:"#102A56"},summary:{width:"100%",maxWidth:380,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#DCE5F2",borderRadius:15,padding:18},summaryTitle:{fontSize:17,fontWeight:"900",color:"#102A56",marginBottom:18},summaryLine:{flexDirection:"row",justifyContent:"space-between",marginBottom:12},summaryValue:{fontSize:11,color:"#102A56",fontWeight:"800"},rule:{height:1,backgroundColor:"#DCE5F2",marginVertical:7},summaryTotal:{fontSize:15,fontWeight:"900",color:"#102A56"},fieldLabel:{fontSize:9,color:"#52627B",fontWeight:"900",letterSpacing:1,marginTop:14,marginBottom:6},field:{borderWidth:1,borderColor:"#DCE5F2",borderRadius:8,padding:11,fontSize:12,color:"#102A56",backgroundColor:"#FFFFFF"},primaryFull:{backgroundColor:"#102A56",padding:14,borderRadius:9,alignItems:"center",marginTop:17},finePrint:{fontSize:9,lineHeight:14,color:"#71809A",marginTop:9},
   contactCard:{maxWidth:650,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#DCE5F2",borderRadius:15,padding:20,marginBottom:13},contactIcon:{fontSize:24,color:"#244B8F"},contactTitle:{fontSize:17,fontWeight:"900",color:"#102A56",marginTop:10,marginBottom:6},contactPlaceholder:{fontSize:10,color:"#244B8F",fontWeight:"800",marginTop:12},detail:{gap:20},detailDesktop:{flexDirection:"row",alignItems:"flex-start"},detailImage:{width:"100%",maxWidth:500,height:330,borderRadius:17,backgroundColor:"#E8EEF7"},detailInfo:{flex:1,maxWidth:560},detailTitle:{fontSize:30,fontWeight:"900",color:"#102A56",marginTop:10},detailPrice:{fontSize:26,fontWeight:"900",color:"#102A56",marginTop:20},detailDescription:{fontSize:13,lineHeight:22,color:"#586984",marginTop:18},
+  finderPanel:{backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#DCE5F2",borderRadius:22,padding:22,marginTop:28,shadowColor:"#102A56",shadowOpacity:.06,shadowRadius:18,shadowOffset:{width:0,height:8},elevation:2},
+  finderIntro:{backgroundColor:"#102A56",borderRadius:15,padding:20,marginBottom:20},finderEyebrow:{fontSize:9,letterSpacing:1.6,fontWeight:"900",color:"#D9B76E"},finderTitle:{fontSize:24,lineHeight:30,fontWeight:"900",color:"#FFFFFF",marginTop:9,maxWidth:520},finderDescription:{fontSize:12,lineHeight:19,color:"#E5EAF3",marginTop:7,maxWidth:560},
+  finderLabel:{fontSize:9,letterSpacing:1.2,fontWeight:"900",color:"#244B8F",marginTop:15,marginBottom:10},finderChoices:{flexDirection:"row",flexWrap:"wrap",gap:9},finderChoice:{flexDirection:"row",alignItems:"center",gap:9,flexGrow:1,flexBasis:210,borderWidth:1,borderColor:"#DCE5F2",borderRadius:12,padding:11,backgroundColor:"#F8FAFD"},finderChoiceActive:{backgroundColor:"#102A56",borderColor:"#102A56"},finderChoiceIcon:{fontSize:23},finderChoiceCopy:{flex:1},finderChoiceName:{fontSize:12,fontWeight:"900",color:"#172F54"},finderChoiceNameActive:{color:"#FFFFFF"},finderChoiceDetail:{fontSize:9,color:"#71809A",marginTop:3},finderChoiceDetailActive:{color:"#DCE5F2"},finderTick:{color:"#D9B76E",fontWeight:"900"},
+  finderNeeds:{flexDirection:"row",flexWrap:"wrap",gap:8},finderNeed:{borderWidth:1,borderColor:"#DCE5F2",borderRadius:20,paddingHorizontal:13,paddingVertical:10,backgroundColor:"#FFFFFF"},finderNeedActive:{backgroundColor:"#EAF0F8",borderColor:"#244B8F"},finderNeedText:{fontSize:10,color:"#52627B",fontWeight:"800"},finderNeedTextActive:{color:"#102A56"},
+  finderResultHeader:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:15,marginBottom:10},finderResultCount:{fontSize:11,color:"#71809A",marginTop:2},finderResults:{gap:8},finderResultCard:{flexDirection:"row",alignItems:"center",gap:11,padding:9,borderWidth:1,borderColor:"#E5EAF2",borderRadius:12,backgroundColor:"#FBFCFE"},finderProductImage:{width:62,height:62,borderRadius:8,backgroundColor:"#E8EEF7"},finderProductCopy:{flex:1},finderProductType:{fontSize:8,color:"#244B8F",fontWeight:"900",textTransform:"uppercase"},finderProductName:{fontSize:11,color:"#172F54",fontWeight:"900",marginTop:4},finderProductPrice:{fontSize:9,color:"#71809A",marginTop:4},finderAdd:{width:34,height:34,borderRadius:18,backgroundColor:"#D9B76E",alignItems:"center",justifyContent:"center"},finderAddText:{fontSize:19,fontWeight:"900",color:"#102A56"},finderEmpty:{fontSize:11,color:"#71809A",backgroundColor:"#F4F7FC",padding:14,borderRadius:10},finderDisclaimer:{fontSize:9,lineHeight:14,color:"#8B98AC",marginTop:12},
   footer:{borderTopWidth:1,borderColor:"#DCE5F2",marginTop:40,paddingTop:22,paddingBottom:15,gap:10},footerBrand:{fontSize:15,fontWeight:"900",color:"#102A56"},footerTagline:{fontSize:10,color:"#8B98AC"}
 });
