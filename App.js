@@ -141,6 +141,8 @@ export default function App() {
   const bulkProducts = catalog.filter(p => bulkCategory === "All" || p.category === bulkCategory);
   const bulkSelected = bulkProducts.filter(p => (bulkQuantities[p.id] || 0) > 0);
   const bulkCount = bulkSelected.reduce((sum, p) => sum + bulkQuantities[p.id], 0);
+  const bulkEstimate = bulkSelected.reduce((sum, p) => sum + (Number.isFinite(Number(p.price)) ? Number(p.price) * bulkQuantities[p.id] : 0), 0);
+  const bulkPricedLines = bulkSelected.filter(p => Number.isFinite(Number(p.price)) && Number(p.price) > 0).length;
   const setBulkQuantity = (id, value) => setBulkQuantities(old => ({ ...old, [id]: Math.max(0, Math.min(9999, value)) }));
   const cartCount = cartItems.reduce((n, p) => n + cart[p.id], 0);
   const plannerProducts = catalog.filter(p => p.category === finderAnimal || p.category === "Veterinary Supplies").slice(0, 8);
@@ -298,6 +300,31 @@ export default function App() {
           <View style={{flexDirection:desktop?"row":"column",alignItems:desktop?"center":"flex-start",justifyContent:"space-between",gap:12,marginBottom:14}}>
             <View><Text style={s.kicker}>WHOLESALE CATALOGUE</Text><Text style={s.sectionTitle}>Build your bulk basket</Text><Text style={{fontSize:10,color:"#827B6D",marginTop:5}}>Select the quantities you want quoted.</Text></View>
             <View style={{backgroundColor:"#F0E8D8",borderRadius:12,padding:12,borderWidth:1,borderColor:"#D3BD8E"}}><Text style={{fontSize:10,fontWeight:"900",color:"#152744"}}>{bulkSelected.length} products · {bulkCount} units selected</Text></View>
+          </View>
+          <View style={{backgroundColor:"#F0E8D8",borderWidth:1,borderColor:"#D3BD8E",borderRadius:17,padding:17,marginBottom:16}}>
+            <View style={{flexDirection:desktop?"row":"column",justifyContent:"space-between",gap:12}}>
+              <View style={{flex:1}}>
+                <Text style={s.kicker}>BULK PRICE ESTIMATOR</Text>
+                <Text style={{fontSize:19,fontWeight:"900",color:"#152744",marginTop:6}}>Estimate your basket value.</Text>
+                <Text style={{fontSize:10,lineHeight:17,color:"#625D53",marginTop:5}}>Choose quantities below to see an indicative reference estimate. This is not a confirmed wholesale offer.</Text>
+              </View>
+              <View style={{minWidth:desktop?205:undefined,backgroundColor:"#152744",borderRadius:13,padding:14,justifyContent:"center"}}>
+                <Text style={{fontSize:8,fontWeight:"900",letterSpacing:1,color:"#E3C77F"}}>INDICATIVE BASKET ESTIMATE</Text>
+                <Text style={{fontSize:24,fontWeight:"900",color:"#FFFDF7",marginTop:5}}>{money(bulkEstimate)}</Text>
+                <Text style={{fontSize:9,color:"#E1D1AB",marginTop:4}}>{bulkSelected.length} product types · {bulkCount} units</Text>
+              </View>
+            </View>
+            <View style={{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:14}}>
+              {[
+                {range:"1–9 units",label:"Retail enquiry"},
+                {range:"10–49 units",label:"Bulk quotation"},
+                {range:"50+ units",label:"Volume quotation"}
+              ].map(t=><View key={t.range} style={{flexGrow:1,flexBasis:105,backgroundColor:"#FFFEFA",borderWidth:1,borderColor:"#E2D6BE",borderRadius:10,padding:10}}>
+                <Text style={{fontSize:10,fontWeight:"900",color:"#152744"}}>{t.range}</Text>
+                <Text style={{fontSize:8,color:"#827B6D",marginTop:4}}>{t.label}</Text>
+              </View>)}
+            </View>
+            <Text style={{fontSize:9,lineHeight:15,color:"#827B6D",marginTop:11}}>{bulkPricedLines === bulkSelected.length && bulkSelected.length > 0 ? "Estimate uses the catalogue's indicative online reference prices multiplied by your selected quantities. No bulk discount is applied." : "Some selected products do not have a usable reference price, so the estimate may be incomplete."} Final wholesale prices, minimum order quantities, taxes, freight and availability must be confirmed by Harikrishna Group.</Text>
           </View>
           <View style={s.filters}>{CATEGORIES.map(cat=><Pressable key={cat.id} onPress={()=>setBulkCategory(cat.id)} style={[s.filter,bulkCategory===cat.id&&s.filterActive]}><Text style={[s.filterText,bulkCategory===cat.id&&s.filterTextActive]}>{cat.id}</Text></Pressable>)}</View>
           <View style={{gap:10}}>
