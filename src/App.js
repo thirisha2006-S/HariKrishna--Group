@@ -6,9 +6,9 @@ import {
 import { PRODUCTS, PRODUCT_CATEGORIES } from "./data/products";
 
 const C = {
-  green: "#176B45", dark: "#123B2B", mint: "#EAF4ED", cream: "#F6F7F2",
-  white: "#FFFFFF", ink: "#18251E", muted: "#68766D", line: "#E4E9E3",
-  yellow: "#F5C542", orange: "#F0A23A", pale: "#FFF8E5", red: "#B94B3B"
+  green: "#263B80", dark: "#172554", mint: "#E9EEFF", cream: "#F5F7FC",
+  white: "#FFFFFF", ink: "#172033", muted: "#667085", line: "#E2E7F0",
+  yellow: "#22B8A7", orange: "#FF8A5B", pale: "#EAF8F6", red: "#B94B3B"
 };
 
 const CAT_ICONS = {
@@ -32,21 +32,25 @@ function Header({ cartCount, onCart, onProfile }) {
   </>;
 }
 
-function ProductCard({ product, onPress, wide }) {
+function ProductCard({ product, onPress, onAdd, wide, inCart }) {
   const category = PRODUCT_CATEGORIES.find(x => x.id === product.categoryId)?.title || "Category to be confirmed";
-  return <Pressable onPress={onPress} style={[s.productCard, wide && s.productCardWide]}>
-    <View style={s.productVisual}>
-      <View style={s.productIconCircle}><Text style={s.productEmoji}>{CAT_ICONS[product.categoryId] || "📦"}</Text></View>
-      <View style={s.tag}><Text style={s.tagText}>CATALOGUE</Text></View>
-    </View>
-    <View style={s.productInfo}>
-      <Text numberOfLines={1} style={s.productCategory}>{category.toUpperCase()}</Text>
-      <Text numberOfLines={2} style={s.productName}>{product.name}</Text>
-      <Text numberOfLines={2} style={s.productDesc}>{product.description}</Text>
-      <View style={s.priceLine}><Text style={s.priceText}>Price on request</Text></View>
-      <View style={s.cardBottom}><Text style={s.detailsLink}>View details  ›</Text><View style={s.plus}><Text style={s.plusText}>＋</Text></View></View>
-    </View>
-  </Pressable>;
+  return <View style={[s.productCard, wide && s.productCardWide]}>
+    <Pressable onPress={onPress}>
+      <View style={s.productVisual}>
+        <View style={s.productIconCircle}><Text style={s.productEmoji}>{CAT_ICONS[product.categoryId] || "📦"}</Text></View>
+        <View style={s.tag}><Text style={s.tagText}>STORE PRODUCT</Text></View>
+      </View>
+      <View style={s.productInfo}>
+        <Text numberOfLines={1} style={s.productCategory}>{category.toUpperCase()}</Text>
+        <Text numberOfLines={2} style={s.productName}>{product.name}</Text>
+        <Text numberOfLines={2} style={s.productDesc}>{product.description}</Text>
+        <View style={s.priceLine}><Text style={s.priceText}>Price on request</Text></View>
+      </View>
+    </Pressable>
+    <Pressable onPress={() => onAdd(product)} style={s.addCartButton}>
+      <Text style={s.addCartText}>{inCart ? "＋ Add another" : "＋ Add to cart"}</Text>
+    </Pressable>
+  </View>;
 }
 
 export default function App() {
@@ -58,6 +62,20 @@ export default function App() {
   const [page, setPage] = useState("Home");
   const [cart, setCart] = useState([]);
   const [selected, setSelected] = useState(null);
+
+  const addToCart = (product) => {
+    setCart(current => {
+      const found = current.find(item => item.id === product.id);
+      return found
+        ? current.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
+        : [...current, { ...product, quantity: 1 }];
+    });
+    Alert.alert("Added to cart", product.name + " has been added. The final price will be confirmed by the store.");
+  };
+  const changeQuantity = (id, delta) => setCart(current =>
+    current.map(item => item.id === id ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item)
+  );
+  const removeFromCart = (id) => setCart(current => current.filter(item => item.id !== id));
 
   const visibleProducts = useMemo(() => PRODUCTS.filter(p => {
     const matchesCategory = category === "all" || p.categoryId === category;
@@ -114,17 +132,17 @@ export default function App() {
           {PRODUCT_CATEGORIES.map(c => <Pressable key={c.id} onPress={() => changeCategory(c.id)} style={s.categoryCard}><View style={s.categoryArt}><Text style={s.categoryEmoji}>{CAT_ICONS[c.id]}</Text></View><Text style={s.categoryTitle}>{c.title}</Text><Text style={s.categorySub}>Explore products  ›</Text></Pressable>)}
         </View>
         <View style={s.sectionHead}><View><Text style={s.eyebrow}>FROM OUR CATALOGUE</Text><Text style={s.sectionTitle}>Popular products</Text></View><Pressable onPress={() => setPage("Shop")}><Text style={s.viewAll}>See all  ›</Text></Pressable></View>
-        <View style={s.productGrid}>{PRODUCTS.slice(0,8).map(p => <ProductCard key={p.id} product={p} onPress={() => openProduct(p)} />)}</View>
+        <View style={s.productGrid}>{PRODUCTS.map(p => <ProductCard key={p.id} product={p} onPress={() => openProduct(p)} onAdd={addToCart} inCart={cart.some(item => item.id === p.id)} />)}</View>
       </> : page === "Shop" ? <>
         <Text style={s.eyebrow}>THE STORE</Text><Text style={s.sectionTitle}>Shop products</Text>
         <Text style={s.resultCount}>{visibleProducts.length} products in catalogue</Text>
-        <View style={s.productGrid}>{visibleProducts.map(p => <ProductCard key={p.id} product={p} onPress={() => openProduct(p)} />)}</View>
+        <View style={s.productGrid}>{visibleProducts.map(p => <ProductCard key={p.id} product={p} onPress={() => openProduct(p)} onAdd={addToCart} inCart={cart.some(item => item.id === p.id)} />)}</View>
         {!visibleProducts.length && <View style={s.empty}><Text style={s.emptyTitle}>No matching products</Text><Text style={s.emptyCopy}>Try another search or category.</Text></View>}
         <Text style={s.disclaimer}>Prices, pack sizes and stock are not yet confirmed for online sale. Contact the store before ordering.</Text>
       </> : <View style={s.pagePanel}>
         <Text style={s.eyebrow}>{page.toUpperCase()}</Text>
         <Text style={s.sectionTitle}>{page === "Cart" ? "Your shopping cart" : page === "Account" ? "Your account" : "Your orders"}</Text>
-        {page === "Cart" ? <><Text style={s.emptyCopy}>Your cart is currently empty. Products will become orderable once selling prices and stock are confirmed.</Text><Pressable style={s.primaryBtn} onPress={() => setPage("Shop")}><Text style={s.primaryBtnText}>Browse products</Text></Pressable></> : <Text style={s.emptyCopy}>Account and order services will be connected in the next implementation stage.</Text>}
+        {page === "Cart" ? <>{cart.length ? <>{cart.map(item => <View key={item.id} style={s.cartRow}><View style={s.cartProductIcon}><Text style={{fontSize:22}}>{CAT_ICONS[item.categoryId] || "📦"}</Text></View><View style={{flex:1}}><Text style={s.cartProductName}>{item.name}</Text><Text style={s.cartPrice}>Price to be confirmed</Text><View style={s.quantityRow}><Pressable style={s.qtyButton} onPress={() => changeQuantity(item.id,-1)}><Text style={s.qtyText}>−</Text></Pressable><Text style={s.qtyValue}>{item.quantity}</Text><Pressable style={s.qtyButton} onPress={() => changeQuantity(item.id,1)}><Text style={s.qtyText}>＋</Text></Pressable><Pressable onPress={() => removeFromCart(item.id)}><Text style={s.removeText}>Remove</Text></Pressable></View></View></View>)}<View style={s.cartSummary}><Text style={s.cartSummaryTitle}>Order summary</Text><Text style={s.emptyCopy}>{cart.reduce((sum,item)=>sum+item.quantity,0)} items · Final total pending price confirmation</Text><Text style={s.cartWarning}>Checkout is not enabled yet. The store must confirm selling prices, pack sizes and stock before orders can be accepted.</Text></View></> : <><Text style={s.emptyCopy}>Your cart is empty. Browse the catalogue and add products to your cart.</Text><Pressable style={s.primaryBtn} onPress={() => setPage("Shop")}><Text style={s.primaryBtnText}>Browse products</Text></Pressable></>}</> : <Text style={s.emptyCopy}>Account and order services will be connected in the next implementation stage.</Text>}
       </View>}
       <View style={s.footer}><Text style={s.footerBrand}>PALAMANER HARIKRISHNA GROUP</Text><Text style={s.footerCopy}>Farm essentials. Business supplies. One trusted store.</Text><Text style={s.footerCopy}>Product details and availability are subject to confirmation.</Text></View>
     </ScrollView>
@@ -148,5 +166,5 @@ const s = StyleSheet.create({
   categoryGrid:{flexDirection:"row",flexWrap:"wrap",gap:9,marginBottom:22},categoryCard:{width:"31.7%",minWidth:100,flexGrow:1,backgroundColor:C.white,borderRadius:12,borderWidth:1,borderColor:C.line,padding:10},categoryArt:{height:75,backgroundColor:C.mint,borderRadius:9,alignItems:"center",justifyContent:"center"},categoryEmoji:{fontSize:31},categoryTitle:{fontSize:10,fontWeight:"900",color:C.ink,marginTop:8},categorySub:{fontSize:8,color:C.green,fontWeight:"800",marginTop:5},
   productGrid:{flexDirection:"row",flexWrap:"wrap",gap:9,marginBottom:18},productCard:{width:"48.5%",flexGrow:1,maxWidth:400,backgroundColor:C.white,borderRadius:12,borderWidth:1,borderColor:C.line,overflow:"hidden"},productCardWide:{width:"23.5%"},productVisual:{height:112,backgroundColor:"#F0F4EF",alignItems:"center",justifyContent:"center"},productIconCircle:{width:64,height:64,borderRadius:32,backgroundColor:C.white,alignItems:"center",justifyContent:"center"},productEmoji:{fontSize:30},tag:{position:"absolute",top:8,left:8,backgroundColor:"#E3EFE5",paddingHorizontal:6,paddingVertical:4,borderRadius:4},tagText:{fontSize:6,color:C.green,fontWeight:"900",letterSpacing:.6},productInfo:{padding:10},productCategory:{fontSize:7,color:C.green,fontWeight:"900",letterSpacing:.5},productName:{fontSize:12,color:C.ink,fontWeight:"900",marginTop:5,minHeight:30},productDesc:{fontSize:8,color:C.muted,lineHeight:12,minHeight:26,marginTop:3},priceLine:{borderTopWidth:1,borderTopColor:C.line,marginTop:8,paddingTop:7},priceText:{fontSize:9,color:"#916B1E",fontWeight:"900"},cardBottom:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:9},detailsLink:{fontSize:8,color:C.green,fontWeight:"900"},plus:{width:25,height:25,borderRadius:7,backgroundColor:C.green,alignItems:"center",justifyContent:"center"},plusText:{fontSize:17,color:C.white,fontWeight:"700",lineHeight:20},
   resultCount:{fontSize:9,color:C.muted,marginTop:6,marginBottom:14},disclaimer:{fontSize:9,lineHeight:15,color:C.muted,backgroundColor:C.pale,padding:12,borderRadius:9,marginBottom:16},pagePanel:{backgroundColor:C.white,borderWidth:1,borderColor:C.line,borderRadius:14,padding:20,minHeight:220,marginTop:16},empty:{padding:25,alignItems:"center"},emptyTitle:{fontSize:16,color:C.ink,fontWeight:"900"},emptyCopy:{fontSize:10,lineHeight:16,color:C.muted,marginTop:8},primaryBtn:{alignSelf:"flex-start",backgroundColor:C.green,paddingHorizontal:15,paddingVertical:11,borderRadius:8,marginTop:15},primaryBtnText:{fontSize:10,color:C.white,fontWeight:"900"},
-  footer:{backgroundColor:C.dark,padding:18,borderRadius:12,marginTop:18,marginBottom:10},footerBrand:{fontSize:11,color:C.white,fontWeight:"900",letterSpacing:1},footerCopy:{fontSize:8,color:"#D6E3D9",marginTop:6},bottomNav:{height:59,backgroundColor:C.white,borderTopWidth:1,borderTopColor:C.line,flexDirection:"row",alignItems:"center",justifyContent:"space-around"},bottomItem:{flex:1,alignItems:"center",gap:3},bottomIcon:{fontSize:18,color:"#7A887E"},bottomLabel:{fontSize:8,color:"#7A887E",fontWeight:"700"},bottomActive:{color:C.green,fontWeight:"900"}
+  footer:{backgroundColor:C.dark,padding:18,borderRadius:12,marginTop:18,marginBottom:10},footerBrand:{fontSize:11,color:C.white,fontWeight:"900",letterSpacing:1},footerCopy:{fontSize:8,color:"#D6E3D9",marginTop:6},bottomNav:{height:59,backgroundColor:C.white,borderTopWidth:1,borderTopColor:C.line,flexDirection:"row",alignItems:"center",justifyContent:"space-around"},bottomItem:{flex:1,alignItems:"center",gap:3},bottomIcon:{fontSize:18,color:"#7A887E"},bottomLabel:{fontSize:8,color:"#7A887E",fontWeight:"700"},bottomActive:{color:C.green,fontWeight:"900"},addCartButton:{backgroundColor:C.yellow,marginHorizontal:9,marginBottom:9,borderRadius:7,paddingVertical:9,alignItems:"center"},addCartText:{fontSize:9,color:C.dark,fontWeight:"900"},cartRow:{flexDirection:"row",gap:10,paddingVertical:13,borderBottomWidth:1,borderBottomColor:C.line},cartProductIcon:{width:52,height:52,borderRadius:10,backgroundColor:C.mint,alignItems:"center",justifyContent:"center"},cartProductName:{fontSize:11,color:C.ink,fontWeight:"900"},cartPrice:{fontSize:9,color:C.muted,marginTop:4},quantityRow:{flexDirection:"row",alignItems:"center",gap:10,marginTop:9},qtyButton:{width:25,height:25,borderRadius:6,backgroundColor:C.mint,alignItems:"center",justifyContent:"center"},qtyText:{fontSize:15,color:C.green,fontWeight:"900"},qtyValue:{fontSize:10,color:C.ink,fontWeight:"900"},removeText:{fontSize:9,color:C.red,fontWeight:"800",marginLeft:5},cartSummary:{marginTop:16,padding:13,borderRadius:10,backgroundColor:C.pale},cartSummaryTitle:{fontSize:13,color:C.ink,fontWeight:"900"},cartWarning:{fontSize:9,lineHeight:14,color:C.dark,marginTop:9}
 });
