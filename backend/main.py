@@ -16,7 +16,7 @@ DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 DB_PATH = os.getenv("DATABASE_PATH", os.path.join(os.path.dirname(__file__), "store.db"))
 USE_POSTGRES = DATABASE_URL.startswith(("postgres://", "postgresql://"))
 ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "")
-app = FastAPI(title="Hare Krishna Group API", version="1.1.0", description="Catalogue, inventory and order-request API.")
+app = FastAPI(title="PALAMANER HARIKRISHNA GROUP API", version="1.1.1", description="Catalogue, inventory and order-request API.")
 
 app.add_middleware(
     CORSMiddleware,
@@ -253,7 +253,6 @@ def admin_products():
         return [product_out(r) for r in conn.execute("SELECT * FROM products ORDER BY created_at DESC").fetchall()]
 
 
-@app.post("/admin/products", status_code=201, dependencies=[Depends(admin)])
 def validate_publishable(values):
     if not values.get("is_active", False):
         return
@@ -273,6 +272,7 @@ def validate_publishable(values):
         raise HTTPException(422, "Cannot publish product. Add: " + ", ".join(missing) + ".")
 
 
+@app.post("/admin/products", status_code=201, dependencies=[Depends(admin)])
 def add_product(payload: ProductIn):
     validate_publishable(payload.model_dump())
     try:
