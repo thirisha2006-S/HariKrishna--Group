@@ -84,13 +84,7 @@ export default function App() {
     return matchesCategory && matchesQuery;
   }), [category, query]);
 
-  const openProduct = (product) => {
-    setSelected(product);
-    Alert.alert(product.name, product.description + "\n\nPrice, pack size and stock are awaiting confirmation. Contact the store for current details.", [
-      { text: "Close", style: "cancel" },
-      { text: "Request price", onPress: () => Alert.alert("Price enquiry", "Please contact the store to confirm the current selling price and availability.") }
-    ]);
-  };
+  const openProduct = (product) => { setSelected(product); setPage("Product"); };
 
   const changeCategory = (id) => { setCategory(id); setPage("Shop"); };
   const goHome = () => { setPage("Home"); setCategory("all"); setQuery(""); };
@@ -113,7 +107,16 @@ export default function App() {
         {PRODUCT_CATEGORIES.map(c => <Pressable key={c.id} onPress={() => changeCategory(c.id)} style={[s.navChip,category===c.id&&s.navChipActive]}><Text style={[s.navChipText,category===c.id&&s.navChipTextActive]}>{c.title}</Text></Pressable>)}
       </ScrollView>
 
-      {page === "Home" ? <>
+      {page === "Product" && selected ? <View style={s.pagePanel}>
+        <Pressable onPress={() => setPage("Shop")}><Text style={s.viewAll}>← Back to products</Text></Pressable>
+        <View style={s.detailVisual}><Text style={s.detailEmoji}>{CAT_ICONS[selected.categoryId] || "📦"}</Text><Text style={s.detailPhotoNote}>PRODUCT PHOTO PENDING CLIENT-SUPPLIED IMAGE</Text></View>
+        <Text style={s.eyebrow}>{PRODUCT_CATEGORIES.find(x => x.id === selected.categoryId)?.title || "CATEGORY TO BE CONFIRMED"}</Text>
+        <Text style={s.sectionTitle}>{selected.name}</Text>
+        <Text style={s.detailDescription}>{selected.description}</Text>
+        <View style={s.detailInfo}><Text style={s.detailInfoTitle}>Price and availability</Text><Text style={s.emptyCopy}>Selling price, pack size and stock are awaiting confirmation from the store.</Text></View>
+        <Pressable style={s.primaryBtn} onPress={() => addToCart(selected)}><Text style={s.primaryBtnText}>＋ Add to cart</Text></Pressable>
+        <Pressable style={s.secondaryBtn} onPress={() => Alert.alert("Price enquiry", "Please contact the store to confirm the current selling price and availability.")}><Text style={s.secondaryBtnText}>Request price</Text></Pressable>
+      </View> : page === "Home" ? <>
         <ImageBackground source={{uri:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1500&q=85"}} imageStyle={s.heroImage} style={s.hero}>
           <View style={s.heroOverlay}>
             <View style={s.heroPill}><Text style={s.heroPillText}>A BETTER WAY TO SHOP</Text></View>
@@ -147,13 +150,14 @@ export default function App() {
       <View style={s.footer}><Text style={s.footerBrand}>PALAMANER HARIKRISHNA GROUP</Text><Text style={s.footerCopy}>Your farm and business essentials, all in one place.</Text><Text style={s.footerCopy}>Product details and availability are subject to confirmation.</Text></View>
     </ScrollView>
     <View style={s.bottomNav}>
-      {[["Home","⌂"],["Shop","▦"],["Bulk","▤"],["Orders","◷"],["Cart","🛒"]].map(([name,icon]) => <Pressable key={name} style={s.bottomItem} onPress={() => setPage(name==="Bulk"?"Account":name)}><Text style={[s.bottomIcon,page===name&&s.bottomActive]}>{icon}</Text><Text style={[s.bottomLabel,page===name&&s.bottomActive]}>{name}</Text></Pressable>)}
+      {[["Home","⌂"],["Shop","▦"],["Bulk","▤"],["Orders","◷"],["Cart","🛒"]].map(([name,icon]) => <Pressable key={name} style={s.bottomItem} onPress={() => name==="Bulk" ? Alert.alert("Bulk enquiries", "Bulk enquiry form will be enabled after business contact details and approved quantity tiers are provided.") : setPage(name)}><Text style={[s.bottomIcon,page===name&&s.bottomActive]}>{icon}</Text><Text style={[s.bottomLabel,page===name&&s.bottomActive]}>{name}</Text></Pressable>)}
     </View>
   </SafeAreaView>;
 }
 
 const s = StyleSheet.create({
-  safe:{flex:1,backgroundColor:C.cream}, topline:{height:25,backgroundColor:C.dark,alignItems:"center",justifyContent:"center"},toplineText:{color:"#F5F5F7",fontSize:8,fontWeight:"800",letterSpacing:1.1},
+  safe:{flex:1,backgroundColor:C.cream},
+  detailVisual:{height:210,backgroundColor:C.pale,borderRadius:12,alignItems:"center",justifyContent:"center",marginVertical:16,borderWidth:1,borderColor:C.line},detailEmoji:{fontSize:76},detailPhotoNote:{fontSize:7,color:C.muted,letterSpacing:1,marginTop:12,fontWeight:"800"},detailDescription:{fontSize:12,lineHeight:19,color:C.muted,marginTop:10},detailInfo:{backgroundColor:C.pale,borderRadius:10,padding:14,marginTop:18},detailInfoTitle:{fontSize:12,fontWeight:"900",color:C.ink},secondaryBtn:{alignSelf:"flex-start",borderWidth:1,borderColor:C.yellow,paddingHorizontal:15,paddingVertical:11,borderRadius:8,marginTop:10},secondaryBtnText:{fontSize:10,color:C.yellow,fontWeight:"900"}, topline:{height:25,backgroundColor:C.dark,alignItems:"center",justifyContent:"center"},toplineText:{color:"#F5F5F7",fontSize:8,fontWeight:"800",letterSpacing:1.1},
   header:{minHeight:67,backgroundColor:C.dark,flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingHorizontal:16,paddingVertical:9,gap:8},
   brand:{flexDirection:"row",alignItems:"center",gap:9,flex:1},logo:{width:42,height:42,borderRadius:13,backgroundColor:C.yellow,alignItems:"center",justifyContent:"center"},logoText:{fontSize:25,fontWeight:"900",color:C.dark},brandName:{fontSize:14,fontWeight:"900",letterSpacing:1,color:C.white},brandSub:{fontSize:8,fontWeight:"800",letterSpacing:2,color:C.muted},
   headerActions:{flexDirection:"row",gap:14},headerBtn:{alignItems:"center",justifyContent:"center",minWidth:43},headerBtnIcon:{fontSize:18,color:C.white},headerBtnLabel:{fontSize:8,fontWeight:"800",color:C.white,marginTop:2},
