@@ -209,7 +209,7 @@ export default function App() {
                     <View style={styles.productInitial}><Text style={styles.productInitialText}>{product.name.charAt(0)}</Text></View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.productName}>{product.name}</Text>
-                      <Text style={styles.productCategory}>{PRODUCT_CATEGORIES.find((category) => category.id === product.categoryId)?.title}</Text>
+                      <Text style={styles.productCategory}>{PRODUCT_CATEGORIES.find((category) => category.id === product.categoryId)?.title || "CATEGORY TO CONFIRM"}</Text>
                       <Text style={styles.productDescription}>{product.description}</Text>
                     </View>
                     <Text style={styles.productPrice}>Price to be confirmed</Text>
