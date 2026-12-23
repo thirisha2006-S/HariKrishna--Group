@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { PRODUCTS, PRODUCT_CATEGORIES } from "./data/products";
 import {
   SafeAreaView,
   ScrollView,
@@ -192,9 +193,30 @@ export default function App() {
             <Text style={styles.eyebrow}>{activeTab.toUpperCase()}</Text>
             <Text style={styles.sectionTitle}>{activeTab === "Categories" ? "Explore all categories" : activeTab === "Bulk" ? "Bulk buying made easier" : activeTab === "Cart" ? "Your shopping cart" : activeTab === "Orders" ? "Your orders" : "Delivery information"}</Text>
             {activeTab === "Categories" ? (
-              <View style={styles.categoryGrid}>
-                {filteredCategories.map((item) => <CategoryCard key={item.id} item={item} onPress={() => setSearch(item.title)} />)}
-              </View>
+              <>
+                <View style={styles.categoryGrid}>
+                  {filteredCategories.map((item) => <CategoryCard key={item.id} item={item} onPress={() => setSearch(item.title)} />)}
+                </View>
+                <SectionHeading eyebrow="CLIENT CATALOGUE" title="Products from the supplied list" />
+                {PRODUCTS.filter((product) => {
+                  const q = search.trim().toLowerCase();
+                  if (!q || PRODUCT_CATEGORIES.some((category) => category.title.toLowerCase() === q)) {
+                    return !q || product.categoryId === PRODUCT_CATEGORIES.find((category) => category.title.toLowerCase() === q)?.id;
+                  }
+                  return product.name.toLowerCase().includes(q);
+                }).map((product) => (
+                  <View key={product.id} style={styles.productRow}>
+                    <View style={styles.productInitial}><Text style={styles.productInitialText}>{product.name.charAt(0)}</Text></View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.productName}>{product.name}</Text>
+                      <Text style={styles.productCategory}>{PRODUCT_CATEGORIES.find((category) => category.id === product.categoryId)?.title}</Text>
+                      <Text style={styles.productDescription}>{product.description}</Text>
+                    </View>
+                    <Text style={styles.productPrice}>Price to be confirmed</Text>
+                  </View>
+                ))}
+                <Text style={styles.catalogueNote}>Only products found in the supplied brochures and price list are shown. Final selling price, pack size and stock will be added after client confirmation.</Text>
+              </>
             ) : (
               <View style={styles.emptyPanel}>
                 <Text style={styles.emptyIcon}>{activeTab === "Cart" ? "🛒" : activeTab === "Orders" ? "📦" : activeTab === "Bulk" ? "🧾" : "📍"}</Text>
@@ -298,6 +320,14 @@ const styles = StyleSheet.create({
   bottomNote: { borderRadius: 17, backgroundColor: COLORS.paleGold, borderWidth: 1, borderColor: "#F0E2C2", padding: 16, marginBottom: 15 },
   bottomNoteTitle: { color: COLORS.forestDeep, fontSize: 12, fontWeight: "900" },
   bottomNoteCopy: { color: "#6C695E", fontSize: 9, lineHeight: 15, marginTop: 5 },
+  productRow: { flexDirection: "row", alignItems: "center", gap: 11, padding: 13, marginBottom: 9, backgroundColor: COLORS.white, borderRadius: 15, borderWidth: 1, borderColor: COLORS.line },
+  productInitial: { width: 40, height: 40, borderRadius: 13, backgroundColor: COLORS.forestSoft, alignItems: "center", justifyContent: "center" },
+  productInitialText: { color: COLORS.forest, fontSize: 18, fontWeight: "900" },
+  productName: { color: COLORS.ink, fontSize: 12, fontWeight: "900" },
+  productCategory: { color: COLORS.forest, fontSize: 8, fontWeight: "800", marginTop: 3 },
+  productDescription: { color: COLORS.muted, fontSize: 9, lineHeight: 13, marginTop: 3 },
+  productPrice: { color: "#8A6A2C", fontSize: 8, fontWeight: "900", maxWidth: 78, textAlign: "right" },
+  catalogueNote: { color: COLORS.muted, fontSize: 9, lineHeight: 15, marginTop: 8, marginBottom: 18, padding: 12, backgroundColor: COLORS.paleGold, borderRadius: 12 },
   secondaryPage: { paddingTop: 13, minHeight: 420 },
   emptyPanel: { backgroundColor: COLORS.white, borderRadius: 20, borderWidth: 1, borderColor: COLORS.line, padding: 24, marginTop: 18, alignItems: "center" },
   emptyIcon: { fontSize: 34, marginBottom: 12 },
