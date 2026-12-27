@@ -13,7 +13,7 @@ const PRODUCT_IMAGE={
  cement:"https://images.unsplash.com/photo-1513467655676-561b7d489a88?auto=format&fit=crop&w=700&q=85",
  eggs:"https://images.unsplash.com/photo-1506976785307-8732e854ad03?auto=format&fit=crop&w=700&q=85"
 };
-const PRODUCT_PHOTO={"beetzyme":require("../assets/products/beetazyme-brochure.jpg"),"peptizyme-l":require("../assets/products/peptizyme-l-brochure.jpg"),"biosacc":require("../assets/products/biosacc-brochure.jpg"),"beetzyme-cs":require("../assets/products/beetazyme-cs-brochure.jpg"),"asperzyme":require("../assets/products/asperzyme-brochure.jpg")};
+const PRODUCT_PHOTO={"beetzyme":require("../assets/products/beetazyme-brochure.jpg")};
 const CAT_LABEL=(id)=>PRODUCT_CATEGORIES.find(x=>x.id===id)?.title||"Farm supplements";
 const money=(v)=>v==null?"Price on request":"₹"+Number(v).toLocaleString("en-IN");
 function Btn({title,onPress,outline=false,small=false}){return <Pressable onPress={onPress} style={[s.btn,outline&&s.btnOutline,small&&s.btnSmall]}><Text style={[s.btnText,outline&&s.btnOutlineText]}>{title}</Text></Pressable>}
