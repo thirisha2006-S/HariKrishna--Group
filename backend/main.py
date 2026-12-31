@@ -253,7 +253,6 @@ def admin_products():
         return [product_out(r) for r in conn.execute("SELECT * FROM products ORDER BY created_at DESC").fetchall()]
 
 
-@app.post("/admin/products", status_code=201, dependencies=[Depends(admin)])
 def validate_publishable(values):
     if not values.get("is_active", False):
         return
