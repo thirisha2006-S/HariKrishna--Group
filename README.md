@@ -1,17 +1,22 @@
-# Harikrishna Group — Animal Care & Farm Supplies
+# PALAMANER HARIKRISHNA GROUP
 
-A responsive cross-platform storefront built with Expo and React Native for Android, iOS and web, with a FastAPI catalogue, inventory and order-request backend.
+A cross-platform shopping storefront for the company's six business categories, built with Expo / React Native and a FastAPI catalogue and order-request backend.
 
-## Storefront features
-- Responsive web/mobile storefront and navigation
-- Poultry & Hen Care, Cattle, Goat & Sheep, Pets, Veterinary Supplies and Farm Equipment categories
-- Product search, category filters and product details
-- Shopping cart and order-request submission
-- Admin dashboard for product, stock and order management
+## Customer storefront
+
+- Android, iOS and web through Expo / React Native
+- Premium dark brand theme: obsidian, violet, turquoise and champagne
+- Six departments: Poultry Medicine, Poultry Feeds, Cattle Medicine, Cattle Feeds, Cement and Eggs
+- Live product catalogue from the backend
+- Product search and category browsing
+- Product details and stock visibility
+- Shopping cart and quantity controls
+- Customer delivery details and order-request submission
+- Responsive layout for phones and web browsers
+
+The app intentionally does not invent live products, prices, stock, ratings or company contact details. Products appear only after an administrator publishes verified catalogue records.
 
 ## Run the app
-
-Install Node.js, then run:
 
 ```bash
 npm install
@@ -20,11 +25,16 @@ npx expo start
 
 Press `a` for Android, `i` for iOS (requires macOS/Xcode), or `w` for web. For a phone preview, install Expo Go and scan the QR code.
 
+The deployed API base URL is configured by default as:
+`https://hare-krishna-group-api-c39y.onrender.com`
+
+To override it for another environment, set `EXPO_PUBLIC_API_URL` before building.
+
 ## Backend API and admin dashboard
 
 The FastAPI backend supports SQLite for local development and Supabase PostgreSQL for hosted production.
 
-### Run locally with SQLite
+### Run locally
 
 ```bash
 cd backend
@@ -32,40 +42,46 @@ python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-# Set ADMIN_API_KEY to a long random value before starting.
-# Windows PowerShell: $env:ADMIN_API_KEY="your-long-secret"
-# macOS/Linux: export ADMIN_API_KEY="your-long-secret"
+export ADMIN_API_KEY="your-long-random-secret"
 uvicorn main:app --reload
 ```
 
 - API health: `http://127.0.0.1:8000/health`
-- Interactive API docs: `http://127.0.0.1:8000/docs`
+- API docs: `http://127.0.0.1:8000/docs`
 - Admin dashboard: `http://127.0.0.1:8000/admin`
 - Public catalogue: `GET /products`
-- Customer order request: `POST /orders`
+- Order request: `POST /orders`
 
-### Connect Supabase PostgreSQL
+### Admin product categories
 
-1. Create a Supabase project and wait until its database is ready.
-2. In Supabase, open **Project Settings → Database → Connection string**.
-3. Select the **Session pooler** connection string (or direct connection if your hosting network supports IPv6). Copy the URI and replace its password placeholder locally.
-4. In the Render web service environment, set `DATABASE_URL` to that URI. Keep the value private; never commit it or paste it into source code.
-5. Keep `ADMIN_API_KEY` set to a long random secret. Restrict `CORS_ORIGINS` to the actual storefront origin before public launch.
+Use only these approved categories:
+1. Poultry Medicine
+2. Poultry Feeds
+3. Cattle Medicine
+4. Cattle Feeds
+5. Cement
+6. Eggs
 
-The API detects PostgreSQL from `DATABASE_URL`; when it is absent, it uses local SQLite at `DATABASE_PATH`. PostgreSQL connections require SSL. The API creates its tables automatically on startup. The database starts empty: add reviewed products in the admin dashboard before expecting the public catalogue to show items.
+Publish only products with client-approved names, images, prices, pack sizes, specifications and available stock. The admin API requires `ADMIN_API_KEY`.
 
-### Render free-tier Blueprint
+### Production configuration
 
-The root `render.yaml` defines a **Free** Docker web service with no Render disk. The database is external (Supabase), so orders and inventory are not stored on Render's temporary filesystem. Render Free web services may sleep after inactivity and can take time to wake. Supabase Free has usage/storage limits and may pause inactive projects; check current plan limits in the Supabase dashboard.
+Set `DATABASE_URL` to the Supabase PostgreSQL connection string in Render and keep `ADMIN_API_KEY` secret. Configure `CORS_ORIGINS` to the storefront domain before production launch. Never commit credentials.
 
-To deploy, create a Blueprint from this repository in Render, review the proposed resources, and set the required `DATABASE_URL` securely in the Render Dashboard before expecting the API to connect. Do not change to a paid plan unless the business owner explicitly approves the cost.
+## Current operational limitations
 
-For the Expo app, set `EXPO_PUBLIC_API_URL` to the deployed API base URL (no trailing slash) before starting/building the app. A physical phone cannot use `127.0.0.1` to reach the development computer.
+- Checkout currently submits an order request; it is not a paid online checkout.
+- UPI/payment gateway integration, customer accounts, OTP, push notifications, delivery-person assignment and automated PIN-code serviceability are not implemented.
+- The company must provide and approve real product data, prices, product photographs, contact details, stock and delivery rules.
+- Veterinary products must be reviewed for applicable Indian regulatory requirements and must not carry unverified treatment claims.
+- Test the full Android/iOS builds and backend integration before accepting customer orders.
 
-## Important before accepting real orders
+## Deployment
 
-Catalogue entries, prices, descriptions and image references currently shown in the app are sample content. The backend database starts empty. Confirm supplier, product specifications, prices, images, stock, delivery rules, business contact details and legal requirements with the owner. Publish only verified products. Do not present sample ratings as real reviews. Orders are requests, not paid checkouts; payment gateway, delivery charges/pincode rules, notifications, customer accounts, backups and a production security review are not included. Veterinary products must comply with applicable Indian regulations and must not be marketed with unverified treatment claims.
+The Render static storefront builds with:
 
-## Brand
+```bash
+npm install && npx expo export --platform web
+```
 
-The exact brand phrase used in the app is **Harikrishna Group**.
+The published web output is `dist`. The API uses the Docker configuration in `backend/Dockerfile`.
