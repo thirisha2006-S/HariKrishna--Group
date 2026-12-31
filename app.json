@@ -4,7 +4,7 @@
     "slug": "palamaner-harikrishna-group",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.harekrishnagroup.store"
@@ -16,8 +16,8 @@
       "bundler": "metro",
       "name": "PALAMANER HARIKRISHNA GROUP",
       "shortName": "PALAMANER HK",
-      "themeColor": "#102A56",
-      "backgroundColor": "#F4F7FC"
+      "themeColor": "#08080D",
+      "backgroundColor": "#08080D"
     }
   }
 }
