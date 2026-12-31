@@ -273,7 +273,7 @@ def validate_publishable(values):
         raise HTTPException(422, "Cannot publish product. Add: " + ", ".join(missing) + ".")
 
 
-def add_product(payload: ProductIn):
+@app.post("/admin/products", status_code=201, dependencies=[Depends(admin)])\ndef add_product(payload: ProductIn):
     validate_publishable(payload.model_dump())
     try:
         with db() as conn:
